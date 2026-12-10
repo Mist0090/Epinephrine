@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Epinephrine/Epinephrine.vcxproj" Id="2acd29b8-f9e9-474f-947f-8f3e6965c4e9" />
+</Solution>
