@@ -20,7 +20,7 @@ Epinephrine is written in pure C using only standard Win32 APIs (`gdi32`, `user3
 
 ### Visual Engine
 * **16 GDI Raster Effects**: Real-time screen manipulation via `BitBlt`, `StretchBlt`, `PlgBlt`, `PatBlt`, and `SetWorldTransform`.
-* **21 Software Pixel Shaders**: Direct 32-bit DIB section (`ScrBuf` / `TmpBuf`) pixel manipulation featuring:
+* **36 Software Pixel Shaders**: Direct 32-bit DIB section (`ScrBuf` / `TmpBuf`) pixel manipulation featuring:
   * Chromatic aberration, radial tunnel zoom, and feedback trails
   * HSL color-space rotation, inversion, and thermographic mapping
   * 8x8 integer Fast Discrete Cosine Transform (`FastDCT1D` / `FastIDCT1D`) frequency glitching
