@@ -109,15 +109,13 @@ void FastIDCT1D( int *data )
 	data[ 4 ] = ( tmp3 - tmp4 ) >> IDCT_NORM_SHIFT;
 }
 
-#define DEFAULT_XOR_SEED 0x1337BEEFu
-
-uint32_t xor_seed = DEFAULT_XOR_SEED;
+__declspec( thread ) uint32_t xor_seed = 0;
 
 float    sinTable[ SIN_TABLE_SIZE ];
 
 void SeedXorshift32( uint32_t seed )
 {
-	xor_seed = ( seed != 0 ) ? seed : DEFAULT_XOR_SEED;
+	xor_seed = ( seed != 0 ) ? seed : 0x1337BEEFu;
 }
 
 void InitFastSin( void )
@@ -126,6 +124,6 @@ void InitFastSin( void )
 
 	for( idx = 0; idx < SIN_TABLE_SIZE; idx++ )
 	{
-		sinTable[ idx ] = sinf( ( float ) idx * ( TWO_PI / ( float ) SIN_TABLE_SIZE ) );
+		sinTable[ idx ] = sinf( ( float )idx * ( TWO_PI / ( float )SIN_TABLE_SIZE ) );
 	}
 }

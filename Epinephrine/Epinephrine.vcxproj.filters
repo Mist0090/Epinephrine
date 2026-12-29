@@ -62,10 +62,24 @@
     <ClInclude Include="destruction.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="config.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="..\.editorconfig">
       <Filter>editorconfig</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="admin.manifest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Epinephrine.rc">
+      <Filter>リソース ファイル</Filter>
+    </ResourceCompile>
   </ItemGroup>
 </Project>

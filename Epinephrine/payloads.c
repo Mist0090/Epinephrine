@@ -29,8 +29,8 @@ void InitScreen( void )
 	hDeskDC = GetDC( HWND_DESKTOP );
 	hMemDC = CreateCompatibleDC( hDeskDC );
 
-	buffer_bytes = ( size_t ) Width * ( size_t ) Height * sizeof( PIXEL32 );
-	TmpBuf = ( PIXEL32 * ) malloc( buffer_bytes );
+	buffer_bytes = ( size_t )Width * ( size_t )Height * sizeof( PIXEL32 );
+	TmpBuf = ( PIXEL32 * )malloc( buffer_bytes );
 
 	memset( &bmi, 0, sizeof( bmi ) );
 	bmi.biSize = sizeof( BITMAPINFOHEADER );
@@ -40,7 +40,7 @@ void InitScreen( void )
 	bmi.biBitCount = BITS_PER_PIXEL;
 	bmi.biCompression = BI_RGB;
 
-	hbmTemp = CreateDIBSection( hMemDC, ( const BITMAPINFO * ) &bmi, DIB_RGB_COLORS, ( void ** ) &ScrBuf, NULL, 0 );
+	hbmTemp = CreateDIBSection( hMemDC, ( const BITMAPINFO * )&bmi, DIB_RGB_COLORS, ( void ** )&ScrBuf, NULL, 0 );
 	hbmOld = SelectObject( hMemDC, hbmTemp );
 }
 
@@ -105,13 +105,11 @@ static void GdiEffect1( int w, int h, int i )
 
 		DWORD rop = ( iter & 1 ) ? SRCINVERT : SRCPAINT;
 
-		BitBlt( hDeskDC, X + dst_x, Y + dst_y, block_w, block_h,
-				hDeskDC, X + src_x, Y + src_y, rop );
+		BitBlt( hDeskDC, X + dst_x, Y + dst_y, block_w, block_h, hDeskDC, X + src_x, Y + src_y, rop );
 	}
 
 	int zoom = ( i & 1 ) ? ZOOM_STEP : -ZOOM_STEP;
-	StretchBlt( hDeskDC, X - zoom, Y - zoom, w + ( zoom * 2 ), h + ( zoom * 2 ),
-				hDeskDC, X, Y, w, h, SRCCOPY );
+	StretchBlt( hDeskDC, X - zoom, Y - zoom, w + ( zoom * 2 ), h + ( zoom * 2 ), hDeskDC, X, Y, w, h, SRCCOPY );
 }
 
 static void GdiEffect2( int w, int h, int i )
@@ -162,7 +160,7 @@ static void GdiEffect3( int w, int h, int i )
 
 	int iter;
 
-	( void ) i;
+	( void )i;
 
 	for( iter = 0; iter < MELT_ITERATIONS; iter++ )
 	{
@@ -171,7 +169,7 @@ static void GdiEffect3( int w, int h, int i )
 		int drop_y = ( Xorshift32( ) % DROP_OFFSET_RANGE ) + MIN_DROP_OFFSET;
 
 		BitBlt( hDeskDC, X + src_x, Y + drop_y, slice_w, h - drop_y,
-				hDeskDC, X + src_x, Y, SRCCOPY );
+			hDeskDC, X + src_x, Y, SRCCOPY );
 	}
 
 	for( iter = 0; iter < TEAR_ITERATIONS; iter++ )
@@ -183,7 +181,7 @@ static void GdiEffect3( int w, int h, int i )
 		DWORD rop = ( ( iter % INVERT_INTERVAL ) == 0 ) ? NOTSRCCOPY : SRCINVERT;
 
 		BitBlt( hDeskDC, X + shift_x, Y + src_y, w, band_h,
-				hDeskDC, X, Y + src_y, rop );
+			hDeskDC, X, Y + src_y, rop );
 	}
 }
 
@@ -202,8 +200,7 @@ static void GdiEffect4( int w, int h, int i )
 
 	int zoom = ( ( i * ZOOM_SPEED ) & ZOOM_MASK ) + MIN_ZOOM_INSET;
 
-	StretchBlt( hDeskDC, X + zoom, Y + zoom, w - ( zoom * 2 ), h - ( zoom * 2 ),
-				hDeskDC, X, Y, w, h, SRCINVERT );
+	StretchBlt( hDeskDC, X + zoom, Y + zoom, w - ( zoom * 2 ), h - ( zoom * 2 ), hDeskDC, X, Y, w, h, SRCERASE );
 }
 
 static void GdiEffect5( int w, int h, int i )
@@ -219,12 +216,12 @@ static void GdiEffect5( int w, int h, int i )
 	if( flip_mode == 0 || flip_mode == 2 )
 	{
 		StretchBlt( hDeskDC, X + w - 1, Y, -half_w, h,
-					hDeskDC, X, Y, half_w, h, SRCCOPY );
+			hDeskDC, X, Y, half_w, h, SRCCOPY );
 	}
 	else
 	{
 		StretchBlt( hDeskDC, X, Y + h - 1, w, -half_h,
-					hDeskDC, X, Y, w, half_h, SRCINVERT );
+			hDeskDC, X, Y, w, half_h, SRCINVERT );
 	}
 
 	for( iter = 0; iter < SWAP_ITERATIONS; iter++ )
@@ -240,7 +237,7 @@ static void GdiEffect5( int w, int h, int i )
 		DWORD rop = ( iter & 1 ) ? SRCINVERT : NOTSRCCOPY;
 
 		BitBlt( hDeskDC, X + dst_x, Y + dst_y, block_w, block_h,
-				hDeskDC, X + src_x, Y + src_y, rop );
+			hDeskDC, X + src_x, Y + src_y, rop );
 	}
 }
 
@@ -263,9 +260,9 @@ static void GdiEffect6( int w, int h, int i )
 	int iter;
 
 	int base_dir = ( i & 1 ) ? BASE_SHEAR : -BASE_SHEAR;
-	int jitter = ( ( int ) ( Xorshift32( ) % SHEAR_JITTER_SPAN ) ) - MAX_SHEAR_JITTER;
+	int jitter = ( ( int )( Xorshift32( ) % SHEAR_JITTER_SPAN ) ) - MAX_SHEAR_JITTER;
 	int shear = base_dir + jitter;
-	int bounce_y = ( ( int ) ( Xorshift32( ) % BOUNCE_Y_SPAN ) ) - MAX_BOUNCE_Y;
+	int bounce_y = ( ( int )( Xorshift32( ) % BOUNCE_Y_SPAN ) ) - MAX_BOUNCE_Y;
 
 	dst_pts[ 0 ].x = X + shear;
 	dst_pts[ 0 ].y = Y + bounce_y;
@@ -282,12 +279,12 @@ static void GdiEffect6( int w, int h, int i )
 	{
 		int slice_h = ( Xorshift32( ) % SLICE_HEIGHT_SPAN ) + MIN_SLICE_HEIGHT;
 		int src_y = Xorshift32( ) % ( h - slice_h );
-		int shift_x = ( ( int ) ( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
+		int shift_x = ( ( int )( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
 
 		DWORD rop = ( ( iter % PAINT_INTERVAL ) == 0 ) ? SRCPAINT : SRCINVERT;
 
 		BitBlt( hDeskDC, X + shift_x, Y + src_y, w, slice_h,
-				hDeskDC, X, Y + src_y, rop );
+			hDeskDC, X, Y + src_y, rop );
 	}
 }
 
@@ -300,38 +297,53 @@ static void GdiEffect7( int w, int h, int i )
 
 	const int   TABLE_MASK = 15;
 	const int   PHASE_STEP = 3;
-	const float SIN_SCALE = 512.0f;
-	const float BASE_ZOOM = 1.02f;
+	const float SIN_SCALE = 4096.0f;
+	const float BASE_ZOOM = 1.03f;
 	const float PULSE_ZOOM_IN = 0.08f;
 	const float PULSE_ZOOM_OUT = -0.02f;
 	const int   PULSE_INTERVAL = 4;
 
-	int   old_mode = SetGraphicsMode( hDeskDC, GM_ADVANCED );
-	XFORM old_xform;
-	GetWorldTransform( hDeskDC, &old_xform );
-
 	int   table_idx = ( i * PHASE_STEP ) & TABLE_MASK;
-	float sin_val = ( float ) SIN_TABLE[ table_idx ] / SIN_SCALE;
+	float sin_val = ( float )SIN_TABLE[ table_idx ] / SIN_SCALE;
 	float scale_val = BASE_ZOOM + ( ( ( i % PULSE_INTERVAL ) == 0 ) ? PULSE_ZOOM_IN : PULSE_ZOOM_OUT );
 
-	float center_x = ( float ) ( X + ( w / 2 ) );
-	float center_y = ( float ) ( Y + ( h / 2 ) );
+	float center_x = ( float )( X + ( w / 2 ) );
+	float center_y = ( float )( Y + ( h / 2 ) );
 
-	XFORM xform;
-	xform.eM11 = scale_val;
-	xform.eM12 = sin_val;
-	xform.eM21 = -sin_val;
-	xform.eM22 = scale_val;
-	xform.eDx = center_x - ( ( center_x * scale_val ) - ( center_y * sin_val ) );
-	xform.eDy = center_y - ( ( center_x * sin_val ) + ( center_y * scale_val ) );
+	float hw = w * 0.5f;
+	float hh = h * 0.5f;
 
-	SetWorldTransform( hDeskDC, &xform );
+	POINT pts[ 3 ];
 
-	DWORD rop = ( i & 1 ) ? SRCINVERT : SRCPAINT;
-	BitBlt( hDeskDC, X, Y, w, h, hDeskDC, X, Y, rop );
+	float rx[ 3 ];
+	float ry[ 3 ];
 
-	SetWorldTransform( hDeskDC, &old_xform );
-	SetGraphicsMode( hDeskDC, old_mode );
+	rx[ 0 ] = -hw;
+	rx[ 1 ] = hw;
+	rx[ 2 ] = -hw;
+
+	ry[ 0 ] = -hh;
+	ry[ 1 ] = -hh;
+	ry[ 2 ] = hh;
+
+	for( int k = 0; k < 3; k++ )
+	{
+		pts[ k ].x = ( LONG )( center_x + ( rx[ k ] * scale_val - ry[ k ] * sin_val ) );
+		pts[ k ].y = ( LONG )( center_y + ( rx[ k ] * sin_val + ry[ k ] * scale_val ) );
+	}
+
+	HDC hTempDC = CreateCompatibleDC( hDeskDC );
+	HBITMAP hTempBmp = CreateCompatibleBitmap( hDeskDC, w, h );
+	HGDIOBJ hOldBmp = SelectObject( hTempDC, hTempBmp );
+
+	PlgBlt( hTempDC, pts, hDeskDC, X, Y, w, h, NULL, 0, 0 );
+
+	DWORD rop = ( ( i & 7 ) == 0 ) ? SRCINVERT : SRCCOPY;
+	BitBlt( hDeskDC, X, Y, w, h, hTempDC, 0, 0, rop );
+
+	SelectObject( hTempDC, hOldBmp );
+	DeleteObject( hTempBmp );
+	DeleteDC( hTempDC );
 }
 
 static void GdiEffect8( int w, int h, int i )
@@ -347,18 +359,15 @@ static void GdiEffect8( int w, int h, int i )
 
 	for( iter = 0; iter < BAR_ITERATIONS; iter++ )
 	{
-		COLORREF neon_color = RGB(
-			( Xorshift32( ) & 1 ) ? 255 : 0,
-			( Xorshift32( ) & 1 ) ? 255 : 0,
-			( Xorshift32( ) & 1 ) ? 255 : 0
-		);
+		COLORREF neon_color = RGB( ( Xorshift32( ) & 1 ) ? 255 : 0, ( Xorshift32( ) & 1 ) ? 255 : 0, ( Xorshift32( ) & 1 ) ? 255 : 0 );
+
 		if( neon_color == RGB( 0, 0, 0 ) )
 		{
 			neon_color = RGB( 255, 0, 255 );
 		}
 
 		HBRUSH brush = CreateSolidBrush( neon_color );
-		HBRUSH old_brush = ( HBRUSH ) SelectObject( hDeskDC, brush );
+		HBRUSH old_brush = ( HBRUSH )SelectObject( hDeskDC, brush );
 
 		if( iter & 1 )
 		{
@@ -380,13 +389,13 @@ static void GdiEffect8( int w, int h, int i )
 	HICON icon = LoadIconW( NULL, ( i & 1 ) ? IDI_ERROR : IDI_WARNING );
 	for( iter = 0; iter < ICON_ITERATIONS; iter++ )
 	{
-		int icon_x = X + ( int ) ( Xorshift32( ) % w );
-		int icon_y = Y + ( int ) ( Xorshift32( ) % h );
+		int icon_x = X + ( int )( Xorshift32( ) % w );
+		int icon_y = Y + ( int )( Xorshift32( ) % h );
 		DrawIcon( hDeskDC, icon_x, icon_y, icon );
 	}
 
-	int shake_x = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
-	int shake_y = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_x = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_y = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
 	BitBlt( hDeskDC, X + shake_x, Y + shake_y, w, h, hDeskDC, X, Y, SRCCOPY );
 }
 
@@ -408,7 +417,7 @@ static void GdiEffect9( int w, int h, int i )
 	int   center_x = X + ( w / 2 );
 	int   center_y = Y + ( h / 2 );
 	int   half_w = w / 2;
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 
 	HCURSOR cursor = LoadCursorW( NULL, CURSORS[ i & 3 ] );
 	int     iter;
@@ -416,14 +425,14 @@ static void GdiEffect9( int w, int h, int i )
 
 	for( iter = 0; iter < CURSOR_COUNT; iter++ )
 	{
-		float angle = ( frame_f * ROTATION_SPEED ) + ( ( float ) iter * ( TWO_PI / ( float ) CURSOR_COUNT ) );
+		float angle = ( frame_f * ROTATION_SPEED ) + ( ( float )iter * ( TWO_PI / ( float )CURSOR_COUNT ) );
 		int   spread = ( ( i * RADIUS_FRAME_STEP ) + ( iter * RADIUS_INDEX_STEP ) ) % half_w;
-		float radius = ( float ) ( spread + MIN_ORBIT_RADIUS );
+		float radius = ( float )( spread + MIN_ORBIT_RADIUS );
 
-		int pos_x = center_x + ( int ) ( FastCos( angle ) * radius );
-		int pos_y = center_y + ( int ) ( FastSin( angle ) * radius );
+		int pos_x = center_x + ( int )( FastCos( angle ) * radius );
+		int pos_y = center_y + ( int )( FastSin( angle ) * radius );
 
-		DrawIcon( hDeskDC, pos_x, pos_y, ( HICON ) cursor );
+		DrawIcon( hDeskDC, pos_x, pos_y, ( HICON )cursor );
 	}
 
 	for( step = 1; step <= TUNNEL_STEPS; step++ )
@@ -432,7 +441,7 @@ static void GdiEffect9( int w, int h, int i )
 		int offset_y = ( offset_x * h ) / w;
 
 		StretchBlt( hDeskDC, X + offset_x, Y + offset_y, w - ( offset_x * 2 ), h - ( offset_y * 2 ),
-					hDeskDC, X, Y, w, h, SRCINVERT );
+			hDeskDC, X, Y, w, h, NOTSRCCOPY );
 	}
 }
 
@@ -444,12 +453,12 @@ static void GdiEffect10( int w, int h, int i )
 	const float PULSE_FREQUENCY = 1.5f;
 	const float PULSE_AMPLITUDE = 0.04f;
 
-	float phase = ( float ) i * TIME_STEP;
+	float phase = ( float )i * TIME_STEP;
 	float sin_val = FastSin( phase ) * SWAY_AMPLITUDE;
 	float scale_val = BASE_SCALE + ( FastCos( phase * PULSE_FREQUENCY ) * PULSE_AMPLITUDE );
 
-	float half_w = ( float ) w * 0.5f;
-	float half_h = ( float ) h * 0.5f;
+	float half_w = ( float )w * 0.5f;
+	float half_h = ( float )h * 0.5f;
 
 	float tl_x = -half_w;
 	float tl_y = -half_h;
@@ -460,14 +469,14 @@ static void GdiEffect10( int w, int h, int i )
 
 	POINT dst_pts[ 3 ];
 
-	dst_pts[ 0 ].x = X + ( int ) ( half_w + ( ( tl_x * scale_val ) - ( tl_y * sin_val ) ) );
-	dst_pts[ 0 ].y = Y + ( int ) ( half_h + ( ( tl_x * sin_val ) + ( tl_y * scale_val ) ) );
+	dst_pts[ 0 ].x = X + ( int )( half_w + ( ( tl_x * scale_val ) - ( tl_y * sin_val ) ) );
+	dst_pts[ 0 ].y = Y + ( int )( half_h + ( ( tl_x * sin_val ) + ( tl_y * scale_val ) ) );
 
-	dst_pts[ 1 ].x = X + ( int ) ( half_w + ( ( tr_x * scale_val ) - ( tr_y * sin_val ) ) );
-	dst_pts[ 1 ].y = Y + ( int ) ( half_h + ( ( tr_x * sin_val ) + ( tr_y * scale_val ) ) );
+	dst_pts[ 1 ].x = X + ( int )( half_w + ( ( tr_x * scale_val ) - ( tr_y * sin_val ) ) );
+	dst_pts[ 1 ].y = Y + ( int )( half_h + ( ( tr_x * sin_val ) + ( tr_y * scale_val ) ) );
 
-	dst_pts[ 2 ].x = X + ( int ) ( half_w + ( ( bl_x * scale_val ) - ( bl_y * sin_val ) ) );
-	dst_pts[ 2 ].y = Y + ( int ) ( half_h + ( ( bl_x * sin_val ) + ( bl_y * scale_val ) ) );
+	dst_pts[ 2 ].x = X + ( int )( half_w + ( ( bl_x * scale_val ) - ( bl_y * sin_val ) ) );
+	dst_pts[ 2 ].y = Y + ( int )( half_h + ( ( bl_x * sin_val ) + ( bl_y * scale_val ) ) );
 
 	PlgBlt( hDeskDC, dst_pts, hDeskDC, X, Y, w, h, NULL, 0, 0 );
 }
@@ -483,12 +492,12 @@ static void GdiEffect11( int w, int h, int i )
 	const float QUARTER_TURN = TWO_PI / 4.0f;
 
 	int    old_rop = SetROP2( hDeskDC, R2_NOT );
-	HPEN   null_pen = ( HPEN ) GetStockObject( NULL_PEN );
-	HBRUSH brush = ( HBRUSH ) GetStockObject( WHITE_BRUSH );
-	HPEN   old_pen = ( HPEN ) SelectObject( hDeskDC, null_pen );
-	HBRUSH old_brush = ( HBRUSH ) SelectObject( hDeskDC, brush );
+	HPEN   null_pen = ( HPEN )GetStockObject( NULL_PEN );
+	HBRUSH brush = ( HBRUSH )GetStockObject( WHITE_BRUSH );
+	HPEN   old_pen = ( HPEN )SelectObject( hDeskDC, null_pen );
+	HBRUSH old_brush = ( HBRUSH )SelectObject( hDeskDC, brush );
 
-	float phase = ( float ) i * ROTATION_SPEED;
+	float phase = ( float )i * ROTATION_SPEED;
 	int   center_x = X + ( w / 2 );
 	int   center_y = Y + ( h / 2 );
 	int   half_w = w / 2;
@@ -498,17 +507,17 @@ static void GdiEffect11( int w, int h, int i )
 	for( iter = 0; iter < TRIANGLE_COUNT; iter++ )
 	{
 		int   spread = ( ( i * RADIUS_FRAME_STEP ) + ( iter * RADIUS_INDEX_STEP ) ) % half_w;
-		float radius = ( float ) ( spread + MIN_RADIUS );
+		float radius = ( float )( spread + MIN_RADIUS );
 		float dir = ( iter & 1 ) ? 1.0f : -1.0f;
-		float base_angle = ( phase * dir ) + ( ( float ) iter * QUARTER_TURN );
+		float base_angle = ( phase * dir ) + ( ( float )iter * QUARTER_TURN );
 
 		POINT poly[ 3 ];
 
 		for( vert = 0; vert < VERTICES_PER_POLY; vert++ )
 		{
-			float angle = base_angle + ( ( float ) vert * ( TWO_PI / ( float ) VERTICES_PER_POLY ) );
-			poly[ vert ].x = center_x + ( int ) ( FastCos( angle ) * radius );
-			poly[ vert ].y = center_y + ( int ) ( FastSin( angle ) * radius );
+			float angle = base_angle + ( ( float )vert * ( TWO_PI / ( float )VERTICES_PER_POLY ) );
+			poly[ vert ].x = center_x + ( int )( FastCos( angle ) * radius );
+			poly[ vert ].y = center_y + ( int )( FastSin( angle ) * radius );
 		}
 
 		Polygon( hDeskDC, poly, VERTICES_PER_POLY );
@@ -530,16 +539,16 @@ static void GdiEffect12( int w, int h, int i )
 	DWORD rop = is_beat ? SRCINVERT : SRCCOPY;
 
 	StretchBlt( hDeskDC, X - expand, Y - expand, w + ( expand * 2 ), h + ( expand * 2 ),
-				hDeskDC, X, Y, w, h, rop );
+		hDeskDC, X, Y, w, h, rop );
 
 	int quarter_w = w / 4;
 	int quarter_h = h / 4;
 
 	StretchBlt( hDeskDC, X, Y, quarter_w, quarter_h,
-				hDeskDC, X, Y, w, h, NOTSRCCOPY );
+		hDeskDC, X, Y, w, h, NOTSRCCOPY );
 
 	StretchBlt( hDeskDC, X + w - quarter_w, Y + h - quarter_h, quarter_w, quarter_h,
-				hDeskDC, X, Y, w, h, NOTSRCCOPY );
+		hDeskDC, X, Y, w, h, NOTSRCCOPY );
 }
 
 static void GdiEffect13( int w, int h, int i )
@@ -552,26 +561,26 @@ static void GdiEffect13( int w, int h, int i )
 
 	int iter;
 
-	( void ) i;
+	( void )i;
 
 	for( iter = 0; iter < SLICE_ITERATIONS; iter++ )
 	{
 		int slice_h = ( Xorshift32( ) % SLICE_THICK_SPAN ) + MIN_SLICE_THICK;
 		int src_y = Xorshift32( ) % ( h - slice_h );
-		int shift_x = ( ( int ) ( Xorshift32( ) % SHIFT_OFFSET_SPAN ) ) - MAX_SHIFT_OFFSET;
+		int shift_x = ( ( int )( Xorshift32( ) % SHIFT_OFFSET_SPAN ) ) - MAX_SHIFT_OFFSET;
 
 		BitBlt( hDeskDC, X + shift_x, Y + src_y, w, slice_h,
-				hDeskDC, X, Y + src_y, SRCPAINT );
+			hDeskDC, X, Y + src_y, SRCPAINT );
 	}
 
 	for( iter = 0; iter < SLICE_ITERATIONS; iter++ )
 	{
 		int slice_w = ( Xorshift32( ) % SLICE_THICK_SPAN ) + MIN_SLICE_THICK;
 		int src_x = Xorshift32( ) % ( w - slice_w );
-		int shift_y = ( ( int ) ( Xorshift32( ) % SHIFT_OFFSET_SPAN ) ) - MAX_SHIFT_OFFSET;
+		int shift_y = ( ( int )( Xorshift32( ) % SHIFT_OFFSET_SPAN ) ) - MAX_SHIFT_OFFSET;
 
 		BitBlt( hDeskDC, X + src_x, Y + shift_y, slice_w, h,
-				hDeskDC, X + src_x, Y, SRCINVERT );
+			hDeskDC, X + src_x, Y, SRCINVERT );
 	}
 }
 
@@ -586,12 +595,12 @@ static void GdiEffect14( int w, int h, int i )
 	const int   DIST_INDEX_STEP = 45;
 	const int   MIN_ORBIT_DIST = 20;
 	const int   TEXT_INTERVAL = 3;
-	const int   TEXT_LENGTH = ( int ) ( ( sizeof( PAYLOAD_TEXT ) / sizeof( WCHAR ) ) - 1 );
+	const int   TEXT_LENGTH = ( int )( ( sizeof( PAYLOAD_TEXT ) / sizeof( WCHAR ) ) - 1 );
 
 	int   center_x = X + ( w / 2 );
 	int   center_y = Y + ( h / 2 );
 	int   half_w = w / 2;
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 
 	HICON err_icon = LoadIconW( NULL, IDI_ERROR );
 	HICON warn_icon = LoadIconW( NULL, IDI_WARNING );
@@ -602,12 +611,12 @@ static void GdiEffect14( int w, int h, int i )
 
 	for( iter = 0; iter < OBJECT_COUNT; iter++ )
 	{
-		float angle = ( frame_f * ROTATION_SPEED ) + ( ( float ) iter * SPIRAL_ANGLE_GAP );
+		float angle = ( frame_f * ROTATION_SPEED ) + ( ( float )iter * SPIRAL_ANGLE_GAP );
 		int   spread = ( ( i * DIST_FRAME_STEP ) + ( iter * DIST_INDEX_STEP ) ) % half_w;
-		float dist = ( float ) ( spread + MIN_ORBIT_DIST );
+		float dist = ( float )( spread + MIN_ORBIT_DIST );
 
-		int pos_x = center_x + ( int ) ( FastCos( angle ) * dist );
-		int pos_y = center_y + ( int ) ( FastSin( angle ) * dist );
+		int pos_x = center_x + ( int )( FastCos( angle ) * dist );
+		int pos_y = center_y + ( int )( FastSin( angle ) * dist );
 
 		if( ( iter % TEXT_INTERVAL ) == 0 )
 		{
@@ -632,7 +641,7 @@ static void GdiEffect15( int w, int h, int i )
 	DWORD rop = ( ( i % INVERT_INTERVAL ) == 0 ) ? SRCINVERT : SRCCOPY;
 
 	StretchBlt( hDeskDC, X + inset_x, Y + inset_y, w - ( inset_x * 2 ), h - ( inset_y * 2 ),
-				hDeskDC, X, Y, w, h, rop );
+		hDeskDC, X, Y, w, h, rop );
 }
 
 static void GdiEffect16( int w, int h, int i )
@@ -644,7 +653,7 @@ static void GdiEffect16( int w, int h, int i )
 
 	int iter;
 
-	( void ) i;
+	( void )i;
 
 	for( iter = 0; iter < BLOCK_ITERATIONS; iter++ )
 	{
@@ -666,11 +675,11 @@ static void GdiEffect16( int w, int h, int i )
 		}
 
 		BitBlt( hDeskDC, X + dst_x, Y + dst_y, block_w, block_h,
-				hDeskDC, X + src_x, Y + src_y, rop );
+			hDeskDC, X + src_x, Y + src_y, rop );
 	}
 
-	int shake_x = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE_OFFSET;
-	int shake_y = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE_OFFSET;
+	int shake_x = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE_OFFSET;
+	int shake_y = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE_OFFSET;
 
 	BitBlt( hDeskDC, X + shake_x, Y + shake_y, w, h, hDeskDC, X, Y, SRCCOPY );
 }
@@ -699,8 +708,8 @@ static void GdiShader1( int w, int h, int i )
 	int is_beat = ( ( i % BEAT_INTERVAL ) == 0 );
 	int pulse = is_beat ? BEAT_ZOOM : ( BASE_ZOOM - ( ( i * ZOOM_SPEED ) & ZOOM_MASK ) );
 
-	int shake_x = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
-	int shake_y = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_x = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_y = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
 
 	int scale_r = pulse - CHROMA_SPREAD;
 	int scale_g = pulse;
@@ -741,7 +750,7 @@ static void GdiShader1( int w, int h, int i )
 		int spark_shift = 0;
 		if( ( Xorshift32( ) & SPARK_PROB_MASK ) == 0 )
 		{
-			spark_shift = ( ( int ) ( Xorshift32( ) % SPARK_SHIFT_SPAN ) ) - MAX_SPARK_SHIFT;
+			spark_shift = ( ( int )( Xorshift32( ) % SPARK_SHIFT_SPAN ) ) - MAX_SPARK_SHIFT;
 		}
 
 		for( x = 0; x < w; x++ )
@@ -802,9 +811,9 @@ static void GdiShader2( int w, int h, int i )
 	const int GREEN_DIV_BIAS = 16;
 	const int BLUE_DIFF_THRESH = 64;
 
-	int offset_r = ( ( int ) ( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
-	int offset_g = ( ( int ) ( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
-	int offset_b = ( ( int ) ( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
+	int offset_r = ( ( int )( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
+	int offset_g = ( ( int )( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
+	int offset_b = ( ( int )( Xorshift32( ) % CHROMA_OFFSET_SPAN ) ) - MAX_CHROMA_OFFSET;
 
 	int x;
 	int y;
@@ -891,10 +900,10 @@ static void GdiShader3( int w, int h, int i )
 	int zoom = is_beat ? BEAT_ZOOM : BASE_ZOOM;
 	int twist_dir = ( ( i / BEAT_INTERVAL ) & 1 ) ? 1 : -1;
 
-	int shake_x = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
-	int shake_y = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_x = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_y = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
 
-	BYTE flip_mask = ( BYTE ) ( ( ( i * FLIP_PHASE_STEP ) & FLIP_HIGH_BITS ) | ( is_beat ? BEAT_FLIP_BIT : 0x00 ) );
+	BYTE flip_mask = ( BYTE )( ( ( i * FLIP_PHASE_STEP ) & FLIP_HIGH_BITS ) | ( is_beat ? BEAT_FLIP_BIT : 0x00 ) );
 
 	int x;
 	int y;
@@ -909,7 +918,7 @@ static void GdiShader3( int w, int h, int i )
 
 		if( ( Xorshift32( ) & GLITCH_PROB_MASK ) == 0 )
 		{
-			swirl_x += ( ( int ) ( Xorshift32( ) % GLITCH_SHIFT_SPAN ) ) - MAX_GLITCH_SHIFT;
+			swirl_x += ( ( int )( Xorshift32( ) % GLITCH_SHIFT_SPAN ) ) - MAX_GLITCH_SHIFT;
 		}
 
 		int ry = center_y + ( ( dy * ( zoom - CHROMA_Y_SPREAD ) ) >> 8 );
@@ -971,7 +980,7 @@ static void GdiShader3( int w, int h, int i )
 			{
 				r = ( r ^ flip_mask ) + ( edge_r * 2 );
 				g = ( g ^ ( flip_mask >> 1 ) ) + ( edge_g * 2 );
-				b = ( b ^ ( BYTE ) ( ~flip_mask ) ) + ( edge_b * 2 );
+				b = ( b ^ ( BYTE )( ~flip_mask ) ) + ( edge_b * 2 );
 			}
 			else
 			{
@@ -1025,8 +1034,8 @@ static void GdiShader4( int w, int h, int i )
 		orb_rad_sq[ orb ] = radius * radius;
 	}
 
-	int shake_x = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
-	int shake_y = ( ( int ) ( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_x = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
+	int shake_y = ( ( int )( Xorshift32( ) % SHAKE_SPAN ) ) - MAX_SHAKE;
 
 	for( y = 0; y < h; y++ )
 	{
@@ -1078,11 +1087,11 @@ static void GdiShader4( int w, int h, int i )
 				int g = TmpBuf[ ( gy * w ) + gx ].g;
 				int b = TmpBuf[ ( by * w ) + bx ].b;
 
-				BYTE neon = ( BYTE ) ( ( ( total_force * NEON_FORCE_SCALE ) + ( i * NEON_FRAME_SCALE ) ) & 0xFF );
+				BYTE neon = ( BYTE )( ( ( total_force * NEON_FORCE_SCALE ) + ( i * NEON_FRAME_SCALE ) ) & 0xFF );
 
 				dst_row[ x ].r = ClampByte( ( r ^ neon ) + ( total_force >> 1 ) );
 				dst_row[ x ].g = ClampByte( ( g ^ ( neon >> 1 ) ) + ( total_force >> 1 ) );
-				dst_row[ x ].b = ClampByte( ( b ^ ( BYTE ) ( ~neon ) ) + ( total_force >> 1 ) );
+				dst_row[ x ].b = ClampByte( ( b ^ ( BYTE )( ~neon ) ) + ( total_force >> 1 ) );
 			}
 			else
 			{
@@ -1116,8 +1125,8 @@ static void GdiShader5( int w, int h, int i )
 	int threshold = BASE_THRESHOLD + ( ( i * THRESH_FRAME_STEP ) & THRESH_MASK );
 	int count = BuildQuadtree( TmpBuf, w, h, MIN_LEAF_SIZE, MAX_TREE_DEPTH, threshold, leaves, QT_MAX_NODES );
 
-	int global_shake_x = ( ( int ) ( Xorshift32( ) % GLOBAL_SHAKE_SPAN ) ) - MAX_GLOBAL_SHAKE;
-	int global_shake_y = ( ( int ) ( Xorshift32( ) % GLOBAL_SHAKE_SPAN ) ) - MAX_GLOBAL_SHAKE;
+	int global_shake_x = ( ( int )( Xorshift32( ) % GLOBAL_SHAKE_SPAN ) ) - MAX_GLOBAL_SHAKE;
+	int global_shake_y = ( ( int )( Xorshift32( ) % GLOBAL_SHAKE_SPAN ) ) - MAX_GLOBAL_SHAKE;
 	int is_beat = ( ( i % BEAT_INTERVAL ) == 0 );
 
 	int leaf_idx;
@@ -1136,9 +1145,9 @@ static void GdiShader5( int w, int h, int i )
 		int     mid_y = leaf_y + ( leaf_h / 2 );
 		PIXEL32 center_px = TmpBuf[ ( mid_y * w ) + mid_x ];
 
-		BYTE pulse = ( BYTE ) ( ( ( depth * 53 ) + ( i * 47 ) ) & 0xFF );
-		int  scatter_x = global_shake_x + ( ( ( int ) ( Xorshift32( ) % LEAF_SCATTER_SPAN ) ) - MAX_LEAF_SCATTER );
-		int  scatter_y = global_shake_y + ( ( ( int ) ( Xorshift32( ) % LEAF_SCATTER_SPAN ) ) - MAX_LEAF_SCATTER );
+		BYTE pulse = ( BYTE )( ( ( depth * 53 ) + ( i * 47 ) ) & 0xFF );
+		int  scatter_x = global_shake_x + ( ( ( int )( Xorshift32( ) % LEAF_SCATTER_SPAN ) ) - MAX_LEAF_SCATTER );
+		int  scatter_y = global_shake_y + ( ( ( int )( Xorshift32( ) % LEAF_SCATTER_SPAN ) ) - MAX_LEAF_SCATTER );
 		int  mode = ( depth + i + ( leaf_x >> 4 ) ) & 3;
 
 		for( y = leaf_y; ( y < ( leaf_y + leaf_h ) ) && ( y < h ); y++ )
@@ -1167,19 +1176,19 @@ static void GdiShader5( int w, int h, int i )
 					switch( mode )
 					{
 						case 0:
-							dst_row[ x ].r = ( BYTE ) ( ~px.b ^ pulse );
-							dst_row[ x ].g = ( BYTE ) ( px.r ^ 0xFF );
-							dst_row[ x ].b = ( BYTE ) ( ~px.g );
+							dst_row[ x ].r = ( BYTE )( ~px.b ^ pulse );
+							dst_row[ x ].g = ( BYTE )( px.r ^ 0xFF );
+							dst_row[ x ].b = ( BYTE )( ~px.g );
 							break;
 						case 1:
-							dst_row[ x ].r = ( BYTE ) ( px.g ^ 0xFF );
-							dst_row[ x ].g = ( BYTE ) ( ~px.b );
-							dst_row[ x ].b = ( BYTE ) ( px.r ^ pulse );
+							dst_row[ x ].r = ( BYTE )( px.g ^ 0xFF );
+							dst_row[ x ].g = ( BYTE )( ~px.b );
+							dst_row[ x ].b = ( BYTE )( px.r ^ pulse );
 							break;
 						case 2:
-							dst_row[ x ].r = ( BYTE ) ( px.r ^ center_px.b ^ 0xFF );
-							dst_row[ x ].g = ( BYTE ) ( px.g ^ center_px.r );
-							dst_row[ x ].b = ( BYTE ) ( px.b ^ center_px.g ^ 0xFF );
+							dst_row[ x ].r = ( BYTE )( px.r ^ center_px.b ^ 0xFF );
+							dst_row[ x ].g = ( BYTE )( px.g ^ center_px.r );
+							dst_row[ x ].b = ( BYTE )( px.b ^ center_px.g ^ 0xFF );
 							break;
 						default:
 							dst_row[ x ] = px;
@@ -1201,7 +1210,7 @@ static void GdiShader6( int w, int h, int i )
 	const BYTE  TRAIL_GREEN_STEP = 4;
 	const BYTE  TRAIL_BLUE_STEP = 7;
 
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 	int   x;
 	int   y;
 
@@ -1210,7 +1219,7 @@ static void GdiShader6( int w, int h, int i )
 		PIXEL32 *dst_row = &ScrBuf[ y * w ];
 		PIXEL32 *src_row = &TmpBuf[ y * w ];
 
-		int shift_x = ( int ) ( FastSin( ( ( float ) y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
+		int shift_x = ( int )( FastSin( ( ( float )y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
 		if( shift_x < 0 )
 		{
 			shift_x += w;
@@ -1222,15 +1231,15 @@ static void GdiShader6( int w, int h, int i )
 
 		if( ( shift_x > 0 ) && ( shift_x < w ) )
 		{
-			size_t left_bytes = ( size_t ) ( w - shift_x ) * sizeof( PIXEL32 );
-			size_t right_bytes = ( size_t ) shift_x * sizeof( PIXEL32 );
+			size_t left_bytes = ( size_t )( w - shift_x ) * sizeof( PIXEL32 );
+			size_t right_bytes = ( size_t )shift_x * sizeof( PIXEL32 );
 
 			memcpy( dst_row, src_row + shift_x, left_bytes );
 			memcpy( dst_row + ( w - shift_x ), src_row, right_bytes );
 		}
 		else
 		{
-			memcpy( dst_row, src_row, ( size_t ) w * sizeof( PIXEL32 ) );
+			memcpy( dst_row, src_row, ( size_t )w * sizeof( PIXEL32 ) );
 		}
 
 		for( x = 0; x < w; x++ )
@@ -1241,9 +1250,9 @@ static void GdiShader6( int w, int h, int i )
 
 			if( ( ( r + g + b ) > LUMA_THRESHOLD ) && ( dst_row[ x ].color != src_row[ x ].color ) )
 			{
-				dst_row[ x ].r = ( BYTE ) ( r + TRAIL_RED_STEP );
-				dst_row[ x ].g = ( BYTE ) ( g + TRAIL_GREEN_STEP );
-				dst_row[ x ].b = ( BYTE ) ( b + TRAIL_BLUE_STEP );
+				dst_row[ x ].r = ( BYTE )( r + TRAIL_RED_STEP );
+				dst_row[ x ].g = ( BYTE )( g + TRAIL_GREEN_STEP );
+				dst_row[ x ].b = ( BYTE )( b + TRAIL_BLUE_STEP );
 			}
 		}
 	}
@@ -1259,7 +1268,7 @@ static void GdiShader7( int w, int h, int i )
 
 	int   center_x = w / 2;
 	int   center_y = h / 2;
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 	int   x;
 	int   y;
 
@@ -1272,13 +1281,13 @@ static void GdiShader7( int w, int h, int i )
 		{
 			int   dx = x - center_x;
 			int   dist = abs( dx ) + abs( dy ) + ( ( ( dx * dx ) + ( dy * dy ) ) >> 9 );
-			float wave = FastSin( ( ( float ) dist * WAVE_FREQ ) - ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE;
-			int   shift_x = ( int ) wave;
+			float wave = FastSin( ( ( float )dist * WAVE_FREQ ) - ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE;
+			int   shift_x = ( int )wave;
 
 			int rx = ( x + shift_x ) - CHROMA_X_SPREAD;
 			int gx = x + shift_x;
 			int bx = ( x + shift_x ) + CHROMA_X_SPREAD;
-			int sy = y + ( int ) ( wave * VERT_WAVE_RATIO );
+			int sy = y + ( int )( wave * VERT_WAVE_RATIO );
 
 			if( rx < 0 ) rx = 0; else if( rx >= w ) rx = w - 1;
 			if( gx < 0 ) gx = 0; else if( gx >= w ) gx = w - 1;
@@ -1306,7 +1315,7 @@ static void GdiShader8( int w, int h, int i )
 	int center_y = h / 2;
 	int is_beat = ( ( i % BEAT_INTERVAL ) == 0 );
 	int zoom = is_beat ? BEAT_ZOOM : BASE_ZOOM;
-	int shift_x = ( ( int ) ( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
+	int shift_x = ( ( int )( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
 
 	int x;
 	int y;
@@ -1362,7 +1371,7 @@ static void GdiShader9( int w, int h, int i )
 	const int DODGE_CLAMP_MAX = 250;
 	const int LIGHT_MIDPOINT = 128;
 
-	int shift_x = ( ( int ) ( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
+	int shift_x = ( ( int )( Xorshift32( ) % SHIFT_X_SPAN ) ) - MAX_SHIFT_X;
 	int x;
 	int y;
 
@@ -1403,7 +1412,7 @@ static void GdiShader10( int w, int h, int i )
 	const float WAVE_SPEED = 0.3f;
 	const float WAVE_AMPLITUDE = 30.0f;
 
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 	int   x;
 	int   y;
 
@@ -1411,7 +1420,7 @@ static void GdiShader10( int w, int h, int i )
 	{
 		PIXEL32 *dst_row = &ScrBuf[ y * w ];
 		PIXEL32 *base_row = &TmpBuf[ y * w ];
-		int      shift_x = ( int ) ( FastSin( ( ( float ) y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
+		int      shift_x = ( int )( FastSin( ( ( float )y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
 
 		for( x = 0; x < w; x++ )
 		{
@@ -1488,8 +1497,8 @@ static void GdiShader12( int w, int h, int i )
 	const float MAX_LIGHTNESS = 0.85f;
 	const float LIGHTNESS_BOOST = 1.2f;
 
-	float frame_f = ( float ) i;
-	float time_hue = ( float ) ( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f;
+	float frame_f = ( float )i;
+	float time_hue = ( float )( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f;
 	int   x;
 	int   y;
 
@@ -1497,12 +1506,12 @@ static void GdiShader12( int w, int h, int i )
 	{
 		PIXEL32 *dst_row = &ScrBuf[ y * w ];
 		PIXEL32 *src_row = &TmpBuf[ y * w ];
-		float    wave_hue = FastSin( ( ( float ) y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE;
+		float    wave_hue = FastSin( ( ( float )y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE;
 
 		for( x = 0; x < w; x++ )
 		{
 			HSLCOLOR hsl = RGBToHSL( src_row[ x ] );
-			float    grad_hue = ( ( float ) x / ( float ) w ) * HORIZ_HUE_SPAN;
+			float    grad_hue = ( ( float )x / ( float )w ) * HORIZ_HUE_SPAN;
 
 			hsl.h += time_hue + wave_hue + grad_hue;
 			while( hsl.h >= 1.0f ) hsl.h -= 1.0f;
@@ -1555,14 +1564,14 @@ static void GdiShader14( int w, int h, int i )
 	const float BASE_LIGHTNESS = 0.25f;
 	const float LIGHTNESS_SPAN = 0.55f;
 
-	float hue_shift = ( float ) ( ( i * HUE_SHIFT_STEP ) & HUE_MASK ) / 255.0f;
+	float hue_shift = ( float )( ( i * HUE_SHIFT_STEP ) & HUE_MASK ) / 255.0f;
 	int   pixel_count = w * h;
 	int   idx;
 
 	for( idx = 0; idx < pixel_count; idx++ )
 	{
 		PIXEL32 px = TmpBuf[ idx ];
-		float   luma = ( float ) ( px.r + px.g + px.b ) / MAX_RGB_SUM;
+		float   luma = ( float )( px.r + px.g + px.b ) / MAX_RGB_SUM;
 
 		HSLCOLOR hsl;
 		hsl.h = ( ( 1.0f - luma ) * THERMO_HUE_RANGE ) + hue_shift;
@@ -1584,12 +1593,12 @@ static void GdiShader15( int w, int h, int i )
 	const int   CHANNEL_SHIFT_SPAN = ( MAX_CHANNEL_SHIFT * 2 ) + 1;
 	const float SATURATION_BOOST = 0.4f;
 
-	int shift_h = ( ( int ) ( Xorshift32( ) % CHANNEL_SHIFT_SPAN ) ) - MAX_CHANNEL_SHIFT;
-	int shift_s = ( ( int ) ( Xorshift32( ) % CHANNEL_SHIFT_SPAN ) ) - MAX_CHANNEL_SHIFT;
+	int shift_h = ( ( int )( Xorshift32( ) % CHANNEL_SHIFT_SPAN ) ) - MAX_CHANNEL_SHIFT;
+	int shift_s = ( ( int )( Xorshift32( ) % CHANNEL_SHIFT_SPAN ) ) - MAX_CHANNEL_SHIFT;
 	int x;
 	int y;
 
-	( void ) i;
+	( void )i;
 
 	for( y = 0; y < h; y++ )
 	{
@@ -1648,7 +1657,7 @@ static void GdiShader16( int w, int h, int i )
 					PIXEL32 *row = &TmpBuf[ ( ( blk_y + y ) * w ) + blk_x ];
 					for( x = 0; x < DCT_SIZE; x++ )
 					{
-						block[ ( y * DCT_SIZE ) + x ] = ( int ) row[ x ].channels[ chan ] - LEVEL_SHIFT;
+						block[ ( y * DCT_SIZE ) + x ] = ( int )row[ x ].channels[ chan ] - LEVEL_SHIFT;
 					}
 				}
 
@@ -1737,7 +1746,7 @@ static void GdiShader17( int w, int h, int i )
 					PIXEL32 *row = &TmpBuf[ ( ( blk_y + y ) * w ) + blk_x ];
 					for( x = 0; x < DCT_SIZE; x++ )
 					{
-						block[ ( y * DCT_SIZE ) + x ] = ( int ) row[ x ].channels[ chan ] - LEVEL_SHIFT;
+						block[ ( y * DCT_SIZE ) + x ] = ( int )row[ x ].channels[ chan ] - LEVEL_SHIFT;
 					}
 				}
 
@@ -1815,7 +1824,7 @@ static void GdiShader18( int w, int h, int i )
 	int x;
 	int y;
 
-	( void ) i;
+	( void )i;
 
 	for( blk_y = 0; blk_y <= ( h - DCT_SIZE ); blk_y += DCT_SIZE )
 	{
@@ -1862,11 +1871,11 @@ static void GdiShader18( int w, int h, int i )
 
 			if( ( Xorshift32( ) & GLITCH_PROB_MASK ) == 0 )
 			{
-				int ac_idx_cb = ( ( int ) ( Xorshift32( ) % AC_LOW_BAND_COUNT ) ) + 1;
-				int ac_idx_cr = ( ( int ) ( Xorshift32( ) % AC_LOW_BAND_COUNT ) ) + 1;
+				int ac_idx_cb = ( ( int )( Xorshift32( ) % AC_LOW_BAND_COUNT ) ) + 1;
+				int ac_idx_cr = ( ( int )( Xorshift32( ) % AC_LOW_BAND_COUNT ) ) + 1;
 
-				block_cb[ 0 ] += ( ( int ) ( Xorshift32( ) % DC_GLITCH_SPAN ) ) - MAX_DC_GLITCH;
-				block_cr[ 0 ] += ( ( int ) ( Xorshift32( ) % DC_GLITCH_SPAN ) ) - MAX_DC_GLITCH;
+				block_cb[ 0 ] += ( ( int )( Xorshift32( ) % DC_GLITCH_SPAN ) ) - MAX_DC_GLITCH;
+				block_cr[ 0 ] += ( ( int )( Xorshift32( ) % DC_GLITCH_SPAN ) ) - MAX_DC_GLITCH;
 				block_cb[ ac_idx_cb ] ^= AC_BIT_FLIP_MASK;
 				block_cr[ ac_idx_cr ] ^= AC_BIT_FLIP_MASK;
 			}
@@ -1926,7 +1935,7 @@ static void GdiShader19( int w, int h, int i )
 	const DWORD LEAF_BORDER_COLOR = 0x00FFFFFF;
 
 	int   count = BuildQuadtree( TmpBuf, w, h, MIN_LEAF_SIZE, MAX_TREE_DEPTH, SPLIT_THRESHOLD, leaves, QT_MAX_NODES );
-	float time_hue = ( float ) ( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f;
+	float time_hue = ( float )( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f;
 
 	int leaf_idx;
 	int x;
@@ -1943,7 +1952,7 @@ static void GdiShader19( int w, int h, int i )
 		int mid_y = leaf_y + ( leaf_h / 2 );
 
 		HSLCOLOR block_hsl = RGBToHSL( TmpBuf[ ( mid_y * w ) + mid_x ] );
-		block_hsl.h += time_hue + ( ( float ) leaves[ leaf_idx ].depth * DEPTH_HUE_STEP );
+		block_hsl.h += time_hue + ( ( float )leaves[ leaf_idx ].depth * DEPTH_HUE_STEP );
 		while( block_hsl.h >= 1.0f )
 		{
 			block_hsl.h -= 1.0f;
@@ -1987,7 +1996,7 @@ static void GdiShader20( int w, int h, int i )
 	const int   EDGE_GAIN = 4;
 	const int   DODGE_CLAMP_MAX = 250;
 
-	float frame_f = ( float ) i;
+	float frame_f = ( float )i;
 	int   x;
 	int   y;
 
@@ -1996,7 +2005,7 @@ static void GdiShader20( int w, int h, int i )
 		PIXEL32 *dst_row = &ScrBuf[ y * w ];
 		PIXEL32 *cur_row = &TmpBuf[ y * w ];
 		PIXEL32 *up_row = &TmpBuf[ ( y - 1 ) * w ];
-		int      wave = ( int ) ( FastSin( ( ( float ) y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
+		int      wave = ( int )( FastSin( ( ( float )y * WAVE_FREQ ) + ( frame_f * WAVE_SPEED ) ) * WAVE_AMPLITUDE );
 
 		for( x = BORDER_MARGIN; x < ( w - BORDER_MARGIN ); x++ )
 		{
@@ -2041,7 +2050,7 @@ static void GdiShader21( int w, int h, int i )
 	int   zoom = is_beat ? BEAT_ZOOM : BASE_ZOOM;
 	float hue_shift = is_beat
 		? COMPLEMENT_HUE_SHIFT
-		: ( ( float ) ( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f );
+		: ( ( float )( ( i * HUE_TIME_STEP ) & HUE_MASK ) / 255.0f );
 
 	int x;
 	int y;
@@ -2137,6 +2146,960 @@ static void GdiShader22( int w, int h, int i )
 	}
 }
 
+static void GdiShader23( int w, int h, int i )
+{
+	const float ZOOM_SPEED = 0.965f;
+	const float TWIST_AMOUNT = 0.035f;
+	const float WAVE_SPEED = 0.18f;
+	const float HUE_SPEED = 0.015f;
+
+	float cx = w * 0.5f;
+	float cy = h * 0.5f;
+	float time = ( float )i * WAVE_SPEED;
+
+	float twist_base = FastSin( time ) * TWIST_AMOUNT;
+	int   chroma_shift = ( int )( FastSin( time * 2.3f ) * 12.0f );
+
+	int glitch_y_band = ( ( i % 16 ) == 0 ) ? ( ( i * 37 ) % h ) : -1;
+
+	for( int y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		float dy = ( float )y - cy;
+
+		int row_glitch = ( glitch_y_band >= 0 && abs( y - glitch_y_band ) < 24 ) ? 40 : 0;
+
+		for( int x = 0; x < w; x++ )
+		{
+			float dx = ( float )x - cx;
+
+			float dist_sq = ( dx * dx + dy * dy ) * 0.00001f;
+
+			float angle = twist_base * dist_sq;
+			float s = FastSin( angle );
+			float c = FastCos( angle );
+
+			float src_xf = cx + ( dx * c - dy * s ) * ZOOM_SPEED + ( float )row_glitch;
+			float src_yf = cy + ( dx * s + dy * c ) * ZOOM_SPEED;
+
+			int base_x = ( int )src_xf;
+			int base_y = ( int )src_yf;
+
+			if( base_x < 0 )
+			{
+				base_x = -base_x;
+			}
+
+			if( base_y < 0 )
+			{
+				base_y = -base_y;
+			}
+
+			if( base_x >= w )
+			{
+				base_x = ( w - 1 ) - ( base_x % w );
+			}
+
+			if( base_y >= h )
+			{
+				base_y = ( h - 1 ) - ( base_y % h );
+			}
+
+			int rx = base_x + chroma_shift;
+			int bx = base_x - chroma_shift;
+
+			if( rx < 0 )
+			{
+				rx = 0;
+			}
+			else if( rx >= w )
+			{
+				rx = w - 1;
+			}
+
+			if( bx < 0 )
+			{
+				bx = 0;
+			}
+			else if( bx >= w )
+			{
+				bx = w - 1;
+			}
+
+			PIXEL32 mixed;
+			mixed.r = TmpBuf[ base_y * w + rx ].r;
+			mixed.g = TmpBuf[ base_y * w + base_x ].g;
+			mixed.b = TmpBuf[ base_y * w + bx ].b;
+			mixed.a = 255;
+
+			HSLCOLOR hsl = RGBToHSL( mixed );
+			hsl.h += HUE_SPEED + ( dist_sq * 0.03f );
+			if( hsl.h >= 1.0f ) hsl.h -= 1.0f;
+			if( hsl.h < 0.0f )  hsl.h += 1.0f;
+
+			hsl.s = min( 1.0f, hsl.s * 1.15f + 0.05f );
+
+			dst_row[ x ] = HSLToRGB( hsl );
+		}
+	}
+}
+
+static void GdiShader24( int w, int h, int i )
+{
+	const float MELT_WAVE_FREQ = 0.03f;
+	const float MELT_SPEED = 0.22f;
+	const float MAX_DROP = 14.0f;
+
+	float time = ( float )i * MELT_SPEED;
+
+	for( int x = 0; x < w; x++ )
+	{
+		float n1 = FastSin( ( float )x * MELT_WAVE_FREQ + time );
+		float n2 = FastSin( ( float )x * ( MELT_WAVE_FREQ * 2.7f ) - time * 1.5f );
+		int   drop = ( int )( ( n1 + n2 + 2.0f ) * 0.25f * MAX_DROP ) + 1;
+
+		for( int y = h - 1; y >= 0; y-- )
+		{
+			int src_y = y - drop;
+			if( src_y < 0 )
+			{
+				src_y += h;
+			}
+
+			PIXEL32 src = TmpBuf[ src_y * w + x ];
+			PIXEL32 orig = TmpBuf[ y * w + x ];
+
+			int r = ( ( src.r * 3 + orig.g ) >> 2 ) + ( ( i & 7 ) == 0 ? 12 : 0 );
+			int g = ( ( src.g * 3 + orig.b ) >> 2 );
+			int b = ( ( src.b * 3 + orig.r ) >> 2 ) + ( drop >> 1 );
+
+			PIXEL32 *dst = &ScrBuf[ y * w + x ];
+			dst->r = ClampByte( r );
+			dst->g = ClampByte( g );
+			dst->b = ClampByte( b );
+		}
+	}
+}
+
+static void GdiShader25( int w, int h, int i )
+{
+	const int   BASE_TILE_SIZE = 1024;
+	const int   TILE_STEP = 5;
+	const int   TILE_MOD = 992;
+	const float SLIDE_SPEED = 0.25f;
+	const float SLIDE_AMP = 24.0f;
+	const int   SCANLINE_BOOST_G = 45;
+	const int   SCANLINE_BOOST_B = 65;
+
+	int   tile_size = BASE_TILE_SIZE - ( ( i * TILE_STEP ) % TILE_MOD );
+	float time = ( float )i * SLIDE_SPEED;
+	int   slide_amt = ( int )( FastSin( time ) * SLIDE_AMP );
+	int   mode = ( i >> 4 ) & 1;
+	int   tile_y = 0;
+	int   next_tile_y = tile_size;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row;
+		int      is_scanline;
+		int      tile_x;
+		int      next_tile_x;
+		int      x;
+
+		if( y == next_tile_y )
+		{
+			tile_y++;
+			next_tile_y += tile_size;
+		}
+
+		dst_row = &ScrBuf[ y * w ];
+		is_scanline = ( y & 3 ) == 0;
+		tile_x = 0;
+		next_tile_x = tile_size;
+
+		for( x = 0; x < w; x++ )
+		{
+			int     dir;
+			int     src_x;
+			int     src_y;
+			PIXEL32 src;
+			int     r;
+			int     g;
+			int     b;
+
+			if( x == next_tile_x )
+			{
+				tile_x++;
+				next_tile_x += tile_size;
+			}
+
+			dir = ( ( tile_x + tile_y ) & 1 ) ? 1 : -1;
+			src_x = x;
+			src_y = y;
+
+			if( mode == 0 )
+			{
+				src_x = x + ( slide_amt * dir );
+			}
+			else
+			{
+				src_y = y + ( slide_amt * dir );
+			}
+
+			src_x %= w;
+			if( src_x < 0 )
+			{
+				src_x += w;
+			}
+
+			src_y %= h;
+			if( src_y < 0 )
+			{
+				src_y += h;
+			}
+
+			src = TmpBuf[ src_y * w + src_x ];
+			r = src.r;
+			g = src.g;
+			b = src.b;
+
+			if( dir > 0 && ( ( i >> 3 ) & 1 ) )
+			{
+				r = 255 - r;
+				g = 255 - g;
+				b = 255 - b;
+			}
+
+			if( is_scanline )
+			{
+				g = min( 255, g + SCANLINE_BOOST_G );
+				b = min( 255, b + SCANLINE_BOOST_B );
+			}
+
+			dst_row[ x ].r = ( BYTE )r;
+			dst_row[ x ].g = ( BYTE )g;
+			dst_row[ x ].b = ( BYTE )b;
+		}
+	}
+}
+
+static void GdiShader26( int w, int h, int i )
+{
+	const float WAVE_SPEED = 0.15f;
+	const float WAVE_FREQ = 0.025f;
+	const float MAX_SPLIT = 28.0f;
+	const float WAVE_AMP = 16.0f;
+	const int   GLITCH_BAND_HALF = 18;
+	const int   GLITCH_SHIFT = 45;
+	const int   SCAN_BOOST = 18;
+
+	float time = ( float )i * WAVE_SPEED;
+	int   base_rx = ( int )( FastSin( time ) * MAX_SPLIT );
+	int   base_ry = ( int )( FastSin( time * 0.8f + 1.0f ) * ( MAX_SPLIT * 0.5f ) );
+	int   base_gx = ( int )( FastSin( time * 1.1f + 2.094f ) * ( MAX_SPLIT * 0.6f ) );
+	int   base_gy = ( int )( FastSin( time * 0.9f + 4.188f ) * ( MAX_SPLIT * 0.6f ) );
+	int   base_bx = -base_rx;
+	int   base_by = -base_ry;
+	int   glitch_y = ( ( i & 7 ) == 0 ) ? ( ( i * 53 ) % h ) : -1;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      wave_x = ( int )( FastSin( ( float )y * WAVE_FREQ + time * 1.4f ) * WAVE_AMP );
+		int      glitch_shift = ( glitch_y >= 0 && abs( y - glitch_y ) < GLITCH_BAND_HALF ) ? GLITCH_SHIFT : 0;
+		int      ry = ( y + base_ry ) % h;
+		int      gy = ( y + base_gy ) % h;
+		int      by = ( y + base_by ) % h;
+		PIXEL32 *row_r;
+		PIXEL32 *row_g;
+		PIXEL32 *row_b;
+		int      shift_r;
+		int      shift_g;
+		int      shift_b;
+		int      x;
+
+		if( ry < 0 )
+		{
+			ry += h;
+		}
+		if( gy < 0 )
+		{
+			gy += h;
+		}
+		if( by < 0 )
+		{
+			by += h;
+		}
+
+		row_r = &TmpBuf[ ry * w ];
+		row_g = &TmpBuf[ gy * w ];
+		row_b = &TmpBuf[ by * w ];
+
+		shift_r = base_rx + wave_x + glitch_shift;
+		shift_g = base_gx - ( wave_x >> 1 );
+		shift_b = base_bx - wave_x - glitch_shift;
+
+		for( x = 0; x < w; x++ )
+		{
+			int  rx = ( x + shift_r ) % w;
+			int  gx = ( x + shift_g ) % w;
+			int  bx = ( x + shift_b ) % w;
+			BYTE r;
+			BYTE g;
+			BYTE b;
+
+			if( rx < 0 )
+			{
+				rx += w;
+			}
+			if( gx < 0 )
+			{
+				gx += w;
+			}
+			if( bx < 0 )
+			{
+				bx += w;
+			}
+
+			r = row_r[ rx ].r;
+			g = row_g[ gx ].g;
+			b = row_b[ bx ].b;
+
+			if( ( y % 3 ) == 0 )
+			{
+				r = ClampByte( ( int )r + SCAN_BOOST );
+				b = ClampByte( ( int )b + SCAN_BOOST );
+			}
+
+			dst_row[ x ].r = r;
+			dst_row[ x ].g = g;
+			dst_row[ x ].b = b;
+		}
+	}
+}
+
+static void GdiShader27( int w, int h, int i )
+{
+	( void )i;
+
+	const int SHIFT_R = 2;
+	const int SHIFT_G = 1;
+	const int SHIFT_B = -2;
+
+	int y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *src_row = &TmpBuf[ y * w ];
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			int rx = ( x + SHIFT_R ) % w;
+			int gx = ( x + SHIFT_G ) % w;
+			int bx = ( x + SHIFT_B ) % w;
+
+			if( rx < 0 )
+			{
+				rx += w;
+			}
+			if( gx < 0 )
+			{
+				gx += w;
+			}
+			if( bx < 0 )
+			{
+				bx += w;
+			}
+
+			dst_row[ x ].r = src_row[ rx ].r;
+			dst_row[ x ].g = src_row[ gx ].g;
+			dst_row[ x ].b = src_row[ bx ].b;
+		}
+	}
+}
+
+static void GdiShader28( int w, int h, int i )
+{
+	const float PULSE_SPEED = 0.02f;
+	const int   BLOCK_MOD = 5;
+	const int   MIN_BLOCK_SIZE = 2;
+	const int   COLOR_MASK = 255;
+
+	float max_block = ( float )( i % BLOCK_MOD );
+	float wave = ( FastSin( ( float )i * PULSE_SPEED ) + 1.0f ) * 0.5f;
+	int   block_size = MIN_BLOCK_SIZE + ( int )( wave * max_block );
+	int   color_shift = i & COLOR_MASK;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      sample_y = ( y / block_size ) * block_size;
+		PIXEL32 *src_row = &TmpBuf[ sample_y * w ];
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			int     sample_x = ( x / block_size ) * block_size;
+			PIXEL32 src = src_row[ sample_x ];
+			int     r = ( src.r + ( color_shift >> 3 ) ) & COLOR_MASK;
+			int     g = ( src.g + ( color_shift >> 4 ) ) & COLOR_MASK;
+			int     b = ( src.b + ( color_shift >> 2 ) ) & COLOR_MASK;
+
+			dst_row[ x ].r = ( BYTE )( ( src.r * 3 + r ) >> 2 );
+			dst_row[ x ].g = ( BYTE )( ( src.g * 3 + g ) >> 2 );
+			dst_row[ x ].b = ( BYTE )( ( src.b * 3 + b ) >> 2 );
+		}
+	}
+}
+
+static void GdiShader29( int w, int h, int i )
+{
+	const int DCT_BLOCK_SIZE = 8;
+	const int LEVEL_SHIFT = 128;
+	const int FREQ_BAND_COUNT = 7;
+
+	int block_r[ 8 ];
+	int block_g[ 8 ];
+	int block_b[ 8 ];
+	int glitch_freq = 1 + ( ( i >> 2 ) % FREQ_BAND_COUNT );
+	int quant_shift = 2 + ( ( i >> 3 ) & 3 );
+	int y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *src_row = &TmpBuf[ y * w ];
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      x;
+
+		for( x = 0; x <= w - DCT_BLOCK_SIZE; x += DCT_BLOCK_SIZE )
+		{
+			int k;
+
+			for( k = 0; k < DCT_BLOCK_SIZE; k++ )
+			{
+				block_r[ k ] = ( int )src_row[ x + k ].r - LEVEL_SHIFT;
+				block_g[ k ] = ( int )src_row[ x + k ].g - LEVEL_SHIFT;
+				block_b[ k ] = ( int )src_row[ x + k ].b - LEVEL_SHIFT;
+			}
+
+			FastDCT1D( block_r );
+			FastDCT1D( block_g );
+			FastDCT1D( block_b );
+
+			for( k = 1; k < DCT_BLOCK_SIZE; k++ )
+			{
+				block_r[ k ] = ( block_r[ k ] >> quant_shift ) << quant_shift;
+				block_g[ k ] = ( block_g[ k ] >> quant_shift ) << quant_shift;
+				block_b[ k ] = ( block_b[ k ] >> quant_shift ) << quant_shift;
+			}
+
+			block_r[ glitch_freq ] = -block_r[ glitch_freq ];
+			block_b[ DCT_BLOCK_SIZE - glitch_freq ] <<= 1;
+
+			FastIDCT1D( block_r );
+			FastIDCT1D( block_g );
+			FastIDCT1D( block_b );
+
+			for( k = 0; k < DCT_BLOCK_SIZE; k++ )
+			{
+				dst_row[ x + k ].r = ClampByte( block_r[ k ] + LEVEL_SHIFT );
+				dst_row[ x + k ].g = ClampByte( block_g[ k ] + LEVEL_SHIFT );
+				dst_row[ x + k ].b = ClampByte( block_b[ k ] + LEVEL_SHIFT );
+			}
+		}
+
+		for( ; x < w; x++ )
+		{
+			dst_row[ x ] = src_row[ x ];
+		}
+	}
+}
+
+static void GdiShader30( int w, int h, int i )
+{
+	const float ORBIT_SPEED = 0.25f;
+	const float ORBIT_RADIUS = 8.0f;
+	const float HALF_PI = 1.5707963f;
+	const int   EDGE_GAIN = 3;
+	const int   PHASE_SHIFT = 3;
+	const int   PHASE_COUNT = 3;
+
+	float time = ( float )i * ORBIT_SPEED;
+	int   offset_x = ( int )( FastSin( time ) * ORBIT_RADIUS );
+	int   offset_y = ( int )( FastSin( time + HALF_PI ) * ORBIT_RADIUS );
+	int   color_phase = ( i >> PHASE_SHIFT ) % PHASE_COUNT;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      up_y = ( y > 0 ) ? ( y - 1 ) : 0;
+		int      orb_y = ( y + offset_y ) % h;
+		int      x;
+
+		if( orb_y < 0 )
+		{
+			orb_y += h;
+		}
+
+		for( x = 0; x < w; x++ )
+		{
+			int     left_x = ( x > 0 ) ? ( x - 1 ) : 0;
+			int     orb_x = ( x + offset_x ) % w;
+			PIXEL32 cur;
+			PIXEL32 left;
+			PIXEL32 up;
+			PIXEL32 orb;
+			int     edge_r;
+			int     edge_g;
+			int     edge_b;
+			int     r;
+			int     g;
+			int     b;
+
+			if( orb_x < 0 )
+			{
+				orb_x += w;
+			}
+
+			cur = TmpBuf[ y * w + x ];
+			left = TmpBuf[ y * w + left_x ];
+			up = TmpBuf[ up_y * w + x ];
+			orb = TmpBuf[ orb_y * w + orb_x ];
+
+			edge_r = ( abs( ( int )cur.r - ( int )left.r ) + abs( ( int )cur.r - ( int )up.r ) ) * EDGE_GAIN;
+			edge_g = ( abs( ( int )cur.g - ( int )left.g ) + abs( ( int )cur.g - ( int )up.g ) ) * EDGE_GAIN;
+			edge_b = ( abs( ( int )cur.b - ( int )left.b ) + abs( ( int )cur.b - ( int )up.b ) ) * EDGE_GAIN;
+
+			r = ( orb.r >> 1 ) + edge_r;
+			g = ( orb.g >> 1 ) + edge_g;
+			b = ( orb.b >> 1 ) + edge_b;
+
+			if( color_phase == 0 )
+			{
+				r += edge_b >> 1;
+				b += edge_r >> 1;
+			}
+			else if( color_phase == 1 )
+			{
+				g += edge_r >> 1;
+				b += edge_g >> 1;
+			}
+			else
+			{
+				r += edge_g >> 1;
+				g += edge_b >> 1;
+			}
+
+			dst_row[ x ].r = ClampByte( r );
+			dst_row[ x ].g = ClampByte( g );
+			dst_row[ x ].b = ClampByte( b );
+		}
+	}
+}
+
+static void GdiShader31( int w, int h, int i )
+{
+	static const int BAYER_4X4[ 4 ][ 4 ] = {
+		{   0, 128,  32, 160 },
+		{ 192,  64, 224,  96 },
+		{  48, 176,  16, 144 },
+		{ 240, 112, 208,  80 }
+	};
+
+	const int BAYER_MASK = 3;
+	const int SCROLL_SPEED_X = 2;
+	const int SCROLL_SPEED_Y = 1;
+	const int QUANT_LEVELS = 4;
+	const int QUANT_DIV = 64;
+	const int QUANT_STEP = 85;
+	const int DITHER_SHIFT = 2;
+
+	int half_w = w >> 1;
+	int half_h = h >> 1;
+	int scroll_x = ( i * SCROLL_SPEED_X ) % half_w;
+	int scroll_y = ( i * SCROLL_SPEED_Y ) % half_h;
+	int y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+
+		int      mirror_y = ( y < half_h ) ? y : ( h - 1 - y );
+		int      src_y = ( mirror_y + scroll_y ) % half_h;
+
+		PIXEL32 *src_row = &TmpBuf[ src_y * w ];
+
+		int      by = y & BAYER_MASK;
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			int     mirror_x = ( x < half_w ) ? x : ( w - 1 - x );
+			int     src_x = ( mirror_x + scroll_x ) % half_w;
+
+			PIXEL32 src = src_row[ src_x ];
+
+			int     threshold = BAYER_4X4[ by ][ x & BAYER_MASK ] >> DITHER_SHIFT;
+			int     r = ( ( int )src.r + threshold ) / QUANT_DIV;
+			int     g = ( ( int )src.g + threshold ) / QUANT_DIV;
+			int     b = ( ( int )src.b + threshold ) / QUANT_DIV;
+
+			if( r >= QUANT_LEVELS )
+			{
+				r = QUANT_LEVELS - 1;
+			}
+			if( g >= QUANT_LEVELS )
+			{
+				g = QUANT_LEVELS - 1;
+			}
+			if( b >= QUANT_LEVELS )
+			{
+				b = QUANT_LEVELS - 1;
+			}
+
+			dst_row[ x ].r = ( BYTE )( r * QUANT_STEP );
+			dst_row[ x ].g = ( BYTE )( g * QUANT_STEP );
+			dst_row[ x ].b = ( BYTE )( b * QUANT_STEP );
+		}
+	}
+}
+
+static void GdiShader32( int w, int h, int i )
+{
+	const float TUNNEL_SPEED = 0.0002f;
+	const float ZOOM_BASE = 0.97f;
+	const float ZOOM_PULSE = 0.015f;
+	const float TWIST_SCALE = 0.000015f;
+	const float TWIST_FREQ_RATIO = 0.7f;
+	const float RIPPLE_FREQ = 0.00008f;
+	const float RIPPLE_AMP = 32.0f;
+	const float HALF_PI = 1.5707963f;
+	const int   COLOR_SHIFT_SPEED = 2;
+	const int   COLOR_MASK = 255;
+
+	float time = ( float )i * TUNNEL_SPEED;
+	float cx = ( float )( w >> 1 );
+	float cy = ( float )( h >> 1 );
+	float zoom = ZOOM_BASE + ( FastSin( time ) * ZOOM_PULSE );
+	float twist = FastSin( time * TWIST_FREQ_RATIO ) * TWIST_SCALE;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		float    dy = ( float )y - cy;
+		float    dy2 = dy * dy;
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			float   dx = ( float )x - cx;
+			float   dist2 = ( dx * dx ) + dy2;
+			float   angle = dist2 * twist;
+			float   s = FastSin( angle );
+			float   c = FastSin( angle + HALF_PI );
+			int     src_x = ( int )( cx + ( ( dx * c ) - ( dy * s ) ) * zoom );
+			int     src_y = ( int )( cy + ( ( dx * s ) + ( dy * c ) ) * zoom );
+			PIXEL32 src;
+			int     plasma;
+			int     r;
+			int     g;
+			int     b;
+
+			if( src_x < 0 )
+			{
+				src_x = -src_x;
+			}
+			if( src_y < 0 )
+			{
+				src_y = -src_y;
+			}
+			if( src_x >= w )
+			{
+				src_x = ( w - 1 ) - ( src_x % w );
+			}
+			if( src_y >= h )
+			{
+				src_y = ( h - 1 ) - ( src_y % h );
+			}
+
+			src = TmpBuf[ src_y * w + src_x ];
+
+			plasma = ( int )( ( FastSin( dist2 * RIPPLE_FREQ - time * 2.0f ) + 1.0f ) * RIPPLE_AMP );
+
+			r = ( ( int )src.r + plasma + ( ( i * COLOR_SHIFT_SPEED ) & COLOR_MASK ) ) & COLOR_MASK;
+			g = ( ( int )src.g + ( plasma >> 1 ) ) & COLOR_MASK;
+			b = ( ( int )src.b - plasma + COLOR_MASK + 1 ) & COLOR_MASK;
+
+			dst_row[ x ].r = ( BYTE )( ( ( int )src.r * 3 + r ) >> 2 );
+			dst_row[ x ].g = ( BYTE )( ( ( int )src.g * 3 + g ) >> 2 );
+			dst_row[ x ].b = ( BYTE )( ( ( int )src.b * 3 + b ) >> 2 );
+		}
+	}
+}
+
+static void GdiShader33( int w, int h, int i )
+{
+	const float RIPPLE_FREQ_X = 0.04f;
+	const float RIPPLE_FREQ_Y = 0.03f;
+	const float RIPPLE_SPEED = 0.12f;
+	const float RIPPLE_AMP = 12.0f;
+	const int   BLEND_ORIG = 3;
+	const int   BLEND_SHIFT = 2;
+
+	float time = ( float )i * RIPPLE_SPEED;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *src_row = &TmpBuf[ y * w ];
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		float    wy = FastSin( ( float )y * RIPPLE_FREQ_Y + time );
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			float   wx = FastSin( ( float )x * RIPPLE_FREQ_X - time );
+			int     off_x = ( int )( ( wx + wy ) * RIPPLE_AMP );
+			int     off_y = ( int )( ( wx - wy ) * RIPPLE_AMP );
+			int     sx = x + off_x;
+			int     sy = y + off_y;
+			PIXEL32 moved;
+			PIXEL32 orig;
+
+			if( sx < 0 )
+			{
+				sx = 0;
+			}
+			else if( sx >= w )
+			{
+				sx = w - 1;
+			}
+
+			if( sy < 0 )
+			{
+				sy = 0;
+			}
+			else if( sy >= h )
+			{
+				sy = h - 1;
+			}
+
+			moved = TmpBuf[ sy * w + sx ];
+			orig = src_row[ x ];
+
+			dst_row[ x ].r = ( BYTE )( ( ( int )orig.r * BLEND_ORIG + ( int )moved.r ) >> BLEND_SHIFT );
+			dst_row[ x ].g = ( BYTE )( ( ( int )orig.g * BLEND_ORIG + ( int )moved.g ) >> BLEND_SHIFT );
+			dst_row[ x ].b = ( BYTE )( ( ( int )orig.b * BLEND_ORIG + ( int )moved.b ) >> BLEND_SHIFT );
+		}
+	}
+}
+
+static void GdiShader34( int w, int h, int i )
+{
+	const float HEAT_FREQ_X = 0.03f;
+	const float HEAT_FREQ_Y = 0.05f;
+	const float HEAT_SPEED = 0.16f;
+	const float HEAT_AMP = 6.0f;
+	const int   RISE_SPEED = 2;
+	const int   PRISM_SHIFT = 10;
+	const int   BLEND_RISE = 3;
+	const int   BLEND_SHIFT = 2;
+
+	float time = ( float )i * HEAT_SPEED;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      base_y = ( y + RISE_SPEED ) % h;
+		float    wave_y = FastSin( ( float )y * HEAT_FREQ_Y + time );
+		PIXEL32 *src_row = &TmpBuf[ base_y * w ];
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			float   wave_x = FastSin( ( float )x * HEAT_FREQ_X - time );
+			int     sway = ( int )( ( wave_x + wave_y ) * HEAT_AMP );
+			int     rx = ( x + sway + PRISM_SHIFT ) % w;
+			int     gx = ( x + sway ) % w;
+			int     bx = ( x + sway - PRISM_SHIFT ) % w;
+			PIXEL32 orig;
+			int     r;
+			int     g;
+			int     b;
+
+			if( rx < 0 )
+			{
+				rx += w;
+			}
+			if( gx < 0 )
+			{
+				gx += w;
+			}
+			if( bx < 0 )
+			{
+				bx += w;
+			}
+
+			orig = TmpBuf[ y * w + x ];
+			r = ( ( int )src_row[ rx ].r * BLEND_RISE + ( int )orig.r ) >> BLEND_SHIFT;
+			g = ( ( int )src_row[ gx ].g * BLEND_RISE + ( int )orig.g ) >> BLEND_SHIFT;
+			b = ( ( int )src_row[ bx ].b * BLEND_RISE + ( int )orig.b ) >> BLEND_SHIFT;
+
+			dst_row[ x ].r = ( BYTE )r;
+			dst_row[ x ].g = ( BYTE )g;
+			dst_row[ x ].b = ( BYTE )b;
+		}
+	}
+}
+
+static void GdiShader35( int w, int h, int i )
+{
+	const int SCATTER_RADIUS = 5;
+	const int SCATTER_DIAMETER = 11;
+	const int BLEND_ORIG = 3;
+	const int BLEND_SHIFT = 2;
+	const int COLOR_MASK = 255;
+	const int LEVEL_SHIFT_MAX = 4;
+	const int LEVEL_SPEED_SHIFT = 4;
+
+	int quant_shift = 1 + ( ( i >> LEVEL_SPEED_SHIFT ) % LEVEL_SHIFT_MAX );
+	int quant_mask = ( COLOR_MASK << quant_shift ) & COLOR_MASK;
+	int quant_half = 1 << ( quant_shift - 1 );
+	int y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *src_row = &TmpBuf[ y * w ];
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			unsigned int rnd = Xorshift32( );
+			int          ox = ( int )( rnd % SCATTER_DIAMETER ) - SCATTER_RADIUS;
+			int          oy = ( int )( ( rnd >> 8 ) % SCATTER_DIAMETER ) - SCATTER_RADIUS;
+			int          sx = x + ox;
+			int          sy = y + oy;
+			PIXEL32      scat;
+			PIXEL32      orig;
+			int          r;
+			int          g;
+			int          b;
+
+			if( sx < 0 )
+			{
+				sx = 0;
+			}
+			else if( sx >= w )
+			{
+				sx = w - 1;
+			}
+
+			if( sy < 0 )
+			{
+				sy = 0;
+			}
+			else if( sy >= h )
+			{
+				sy = h - 1;
+			}
+
+			scat = TmpBuf[ sy * w + sx ];
+			orig = src_row[ x ];
+
+			r = ( ( ( int )orig.r * BLEND_ORIG + ( int )scat.r ) >> BLEND_SHIFT );
+			g = ( ( ( int )orig.g * BLEND_ORIG + ( int )scat.g ) >> BLEND_SHIFT );
+			b = ( ( ( int )orig.b * BLEND_ORIG + ( int )scat.b ) >> BLEND_SHIFT );
+
+			r = ( r & quant_mask ) + quant_half;
+			g = ( g & quant_mask ) + quant_half;
+			b = ( b & quant_mask ) + quant_half;
+
+			dst_row[ x ].r = ClampByte( r );
+			dst_row[ x ].g = ClampByte( g );
+			dst_row[ x ].b = ClampByte( b );
+		}
+	}
+}
+
+static void GdiShader36( int w, int h, int i )
+{
+	const float ROT_SPEED = 0.015f;
+	const float ZOOM_SCALE = 0.85f;
+	const float HALF_PI = 1.5707963f;
+	const int   COLOR_SHIFT_SPEED = 1;
+	const int   COLOR_MASK = 255;
+	const int   BLEND_ORIG = 3;
+	const int   BLEND_SHIFT = 2;
+
+	float angle = ( float )i * ROT_SPEED;
+	float s = FastSin( angle );
+	float c = FastSin( angle + HALF_PI );
+	float half_w = ( float )( w >> 1 );
+	float half_h = ( float )( h >> 1 );
+	int   hue_add = ( i * COLOR_SHIFT_SPEED ) & COLOR_MASK;
+	int   y;
+
+	for( y = 0; y < h; y++ )
+	{
+		PIXEL32 *dst_row = &ScrBuf[ y * w ];
+		float    dy = ( float )y - half_h;
+		float    ady = ( dy < 0.0f ) ? -dy : dy;
+		int      x;
+
+		for( x = 0; x < w; x++ )
+		{
+			float   dx = ( float )x - half_w;
+			float   adx = ( dx < 0.0f ) ? -dx : dx;
+			float   mx = ( adx > ady ) ? adx : ady;
+			float   my = ( adx > ady ) ? ady : adx;
+			int     sx = ( int )( half_w + ( ( mx * c ) - ( my * s ) ) * ZOOM_SCALE );
+			int     sy = ( int )( half_h + ( ( mx * s ) + ( my * c ) ) * ZOOM_SCALE );
+			PIXEL32 src;
+			PIXEL32 orig;
+			int     r;
+			int     g;
+			int     b;
+
+			if( sx < 0 )
+			{
+				sx = -sx;
+			}
+			if( sy < 0 )
+			{
+				sy = -sy;
+			}
+			if( sx >= w )
+			{
+				sx = ( w - 1 ) - ( sx % w );
+			}
+			if( sy >= h )
+			{
+				sy = ( h - 1 ) - ( sy % h );
+			}
+
+			src = TmpBuf[ sy * w + sx ];
+			orig = TmpBuf[ y * w + x ];
+
+			r = ( ( int )src.r + hue_add ) & COLOR_MASK;
+			g = ( ( int )src.g + ( hue_add >> 1 ) ) & COLOR_MASK;
+			b = ( ( int )src.b - hue_add + COLOR_MASK + 1 ) & COLOR_MASK;
+
+			dst_row[ x ].r = ( BYTE )( ( ( int )orig.r * BLEND_ORIG + r ) >> BLEND_SHIFT );
+			dst_row[ x ].g = ( BYTE )( ( ( int )orig.g * BLEND_ORIG + g ) >> BLEND_SHIFT );
+			dst_row[ x ].b = ( BYTE )( ( ( int )orig.b * BLEND_ORIG + b ) >> BLEND_SHIFT );
+		}
+	}
+}
+
 GDI_EFFECT *GdiEffects[ ] = {
 	GdiEffect1,  GdiEffect2,  GdiEffect3,  GdiEffect4,
 	GdiEffect5,  GdiEffect6,  GdiEffect7,  GdiEffect8,
@@ -2150,7 +3113,10 @@ GDI_SHADER *GdiShaders[ ] = {
 	GdiShader9,  GdiShader10, GdiShader11, GdiShader12,
 	GdiShader13, GdiShader14, GdiShader15, GdiShader16,
 	GdiShader17, GdiShader18, GdiShader19, GdiShader20,
-	GdiShader21, GdiShader22
+	GdiShader21, GdiShader22, GdiShader23, GdiShader24,
+	GdiShader25, GdiShader26, GdiShader27, GdiShader28,
+	GdiShader29, GdiShader30, GdiShader31, GdiShader32,
+	GdiShader33, GdiShader34, GdiShader35, GdiShader36
 };
 
 uint32_t EffectCount = ( sizeof( GdiEffects ) / sizeof( GdiEffects[ 0 ] ) );
@@ -2165,7 +3131,7 @@ void ExecuteGDI( GDI_EFFECT *PreGdi, GDI_SHADER *GdiShader, GDI_EFFECT *PostGdi,
 
 	DWORD  start_time = GetTickCount( );
 	DWORD  duration_ms = sec * MS_PER_SECOND;
-	size_t buffer_bytes = ( size_t ) Width * ( size_t ) Height * sizeof( PIXEL32 );
+	size_t buffer_bytes = ( size_t )Width * ( size_t )Height * sizeof( PIXEL32 );
 	int    frame;
 
 	for( frame = 0; ; frame++ )
@@ -2238,8 +3204,8 @@ void GdiShaderThread( GDI_SHADER *ppShader )
 	}
 
 	duration_sec = ( ( Xorshift32( ) % LONG_WEIGHT_MOD ) != 0 )
-		? ( DWORD ) Xorshift32Range( LONG_DURATION_MIN, LONG_DURATION_MAX )
-		: ( DWORD ) Xorshift32Range( SHORT_DURATION_MIN, SHORT_DURATION_MAX );
+		? ( DWORD )Xorshift32Range( LONG_DURATION_MIN, LONG_DURATION_MAX )
+		: ( DWORD )Xorshift32Range( SHORT_DURATION_MIN, SHORT_DURATION_MAX );
 
 	ExecuteGDI( pre_gdi, ppShader, post_gdi, duration_sec );
 }
@@ -2255,15 +3221,15 @@ void AudioPre_SubDrone( int sampleRate, int sampleCount, short *samples )
 	const float MOD_AMPLITUDE = 16.0f;
 	const float OUTPUT_GAIN = 14000.0f;
 
-	float sample_rate_f = ( float ) sampleRate;
+	float sample_rate_f = ( float )sampleRate;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float freq = BASE_FREQ + ( FastSin( pos_f / MOD_DIVISOR ) * MOD_AMPLITUDE );
 
-		samples[ sample_idx ] = ( short ) ( SquareWave( pos_f, freq, sample_rate_f ) * OUTPUT_GAIN );
+		samples[ sample_idx ] = ( short )( SquareWave( pos_f, freq, sample_rate_f ) * OUTPUT_GAIN );
 	}
 }
 
@@ -2276,19 +3242,19 @@ void AudioPre_HeartbeatPulse( int sampleRate, int sampleCount, short *samples )
 	const float KICK_DECAY_PHASE = 0.28f;
 	const float OUTPUT_GAIN = 22000.0f;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float elapsed_s = pos_f / sample_rate_f;
 		float progress = pos_f / sample_count_f;
 
 		float beat_rate = BASE_BEAT_RATE + ( progress * BEAT_ACCEL_SPAN );
 		float total_beat = elapsed_s * beat_rate;
-		float beat_phase = total_beat - ( float ) ( ( int ) total_beat );
+		float beat_phase = total_beat - ( float )( ( int )total_beat );
 
 		float freq = KICK_END_FREQ + ( KICK_START_FREQ * ( 1.0f - beat_phase ) );
 		float envelope = ( beat_phase < KICK_DECAY_PHASE )
@@ -2296,7 +3262,7 @@ void AudioPre_HeartbeatPulse( int sampleRate, int sampleCount, short *samples )
 			: 0.0f;
 
 		float kick = SineWave( beat_phase * sample_rate_f, freq, sample_rate_f ) * envelope;
-		samples[ sample_idx ] = ( short ) ( kick * OUTPUT_GAIN );
+		samples[ sample_idx ] = ( short )( kick * OUTPUT_GAIN );
 	}
 }
 
@@ -2308,14 +3274,14 @@ void AudioPre_StaticCrack( int sampleRate, int sampleCount, short *samples )
 
 	int sample_idx;
 
-	( void ) sampleRate;
+	( void )sampleRate;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
 		if( ( Xorshift32( ) & CRACK_PROB_MASK ) == 0 )
 		{
-			int noise = ( ( int ) ( Xorshift32( ) & NOISE_AMPLITUDE ) ) - NOISE_MIDPOINT;
-			samples[ sample_idx ] = ( short ) noise;
+			int noise = ( ( int )( Xorshift32( ) & NOISE_AMPLITUDE ) ) - NOISE_MIDPOINT;
+			samples[ sample_idx ] = ( short )noise;
 		}
 	}
 }
@@ -2333,17 +3299,17 @@ void AudioDsp_DriveEcho( int sampleRate, int sampleCount, short *samples )
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float dry = ( ( float ) samples[ sample_idx ] / PCM_MAX_FLOAT ) * PRE_DRIVE_GAIN;
+		float dry = ( ( float )samples[ sample_idx ] / PCM_MAX_FLOAT ) * PRE_DRIVE_GAIN;
 		float sat = ClampFloat( dry - ( ( dry * dry * dry ) * CUBIC_CLIP_FACTOR ), -1.0f, 1.0f );
 		float out = sat;
 
 		if( sample_idx >= delay_samples )
 		{
-			float delayed = ( float ) samples[ sample_idx - delay_samples ] / PCM_MAX_FLOAT;
+			float delayed = ( float )samples[ sample_idx - delay_samples ] / PCM_MAX_FLOAT;
 			out = ClampFloat( out + ( delayed * ECHO_FEEDBACK_MIX ), -1.0f, 1.0f );
 		}
 
-		samples[ sample_idx ] = ( short ) ( out * PCM_MAX_FLOAT );
+		samples[ sample_idx ] = ( short )( out * PCM_MAX_FLOAT );
 	}
 }
 
@@ -2370,7 +3336,7 @@ void AudioDsp_BreakcoreGlitch( int sampleRate, int sampleCount, short *samples )
 
 		if( ( action == MODE_REPEAT ) && ( pos >= chunk_len ) )
 		{
-			memcpy( &samples[ pos ], &samples[ pos - chunk_len ], ( size_t ) chunk_len * sizeof( short ) );
+			memcpy( &samples[ pos ], &samples[ pos - chunk_len ], ( size_t )chunk_len * sizeof( short ) );
 		}
 		else if( action == MODE_REVERSE )
 		{
@@ -2396,22 +3362,22 @@ void AudioDsp_AcidFilter( int sampleRate, int sampleCount, short *samples )
 	const float OUTPUT_DRIVE = 1.7f;
 
 	float lowpass = 0.0f;
-	float sample_rate_f = ( float ) sampleRate;
+	float sample_rate_f = ( float )sampleRate;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
 		short held = samples[ sample_idx & SAMPLE_HOLD_MASK ];
-		short crushed = ( short ) ( ( held >> BITCRUSH_SHIFT ) << BITCRUSH_SHIFT );
-		float dry = ( float ) crushed / PCM_MAX_FLOAT;
+		short crushed = ( short )( ( held >> BITCRUSH_SHIFT ) << BITCRUSH_SHIFT );
+		float dry = ( float )crushed / PCM_MAX_FLOAT;
 
-		float lfo = FastSin( ( TWO_PI * LFO_RATE_HZ * ( float ) sample_idx ) / sample_rate_f );
+		float lfo = FastSin( ( TWO_PI * LFO_RATE_HZ * ( float )sample_idx ) / sample_rate_f );
 		float cutoff = MIN_CUTOFF + ( ( lfo + 1.0f ) * CUTOFF_SPAN );
 
 		lowpass += cutoff * ( dry - lowpass );
 
 		float wet = ClampFloat( lowpass * OUTPUT_DRIVE, -1.0f, 1.0f );
-		samples[ sample_idx ] = ( short ) ( wet * PCM_MAX_FLOAT );
+		samples[ sample_idx ] = ( short )( wet * PCM_MAX_FLOAT );
 	}
 }
 
@@ -2423,18 +3389,18 @@ void AudioDsp_CyberDistort( int sampleRate, int sampleCount, short *samples )
 	const float RING_MOD_MIX = 0.65f;
 	const float OUTPUT_DRIVE = 1.6f;
 
-	float sample_rate_f = ( float ) sampleRate;
+	float sample_rate_f = ( float )sampleRate;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float dry = ( float ) samples[ sample_idx ] / PCM_MAX_FLOAT;
-		float carrier = FastSin( ( TWO_PI * CARRIER_FREQ_HZ * ( float ) sample_idx ) / sample_rate_f );
+		float dry = ( float )samples[ sample_idx ] / PCM_MAX_FLOAT;
+		float carrier = FastSin( ( TWO_PI * CARRIER_FREQ_HZ * ( float )sample_idx ) / sample_rate_f );
 
 		float signal = ( dry * DRY_MIX ) + ( ( dry * carrier ) * RING_MOD_MIX );
 		float wet = ClampFloat( signal * OUTPUT_DRIVE, -1.0f, 1.0f );
 
-		samples[ sample_idx ] = ( short ) ( wet * PCM_MAX_FLOAT );
+		samples[ sample_idx ] = ( short )( wet * PCM_MAX_FLOAT );
 	}
 }
 
@@ -2455,14 +3421,14 @@ void AudioSequence1( int sampleRate, int sampleCount, short *samples )
 	const float KICK_DECAY_PHASE = 0.3f;
 	const float KICK_MIX_GAIN = 0.45f;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   half_samples = sampleCount / 2;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float accel = 1.0f + ( ( pos_f / sample_count_f ) * ACCEL_SPAN );
 
 		float lfo = FastSin( ( pos_f / LFO_DIVISOR ) * accel );
@@ -2477,7 +3443,7 @@ void AudioSequence1( int sampleRate, int sampleCount, short *samples )
 		{
 			float elapsed_s = pos_f / sample_rate_f;
 			float total_beat = elapsed_s * KICK_BEAT_RATE;
-			float beat_phase = total_beat - ( float ) ( ( int ) total_beat );
+			float beat_phase = total_beat - ( float )( ( int )total_beat );
 
 			float kick_freq = KICK_END_FREQ + ( KICK_START_FREQ * ( 1.0f - beat_phase ) );
 			float kick_env = ( beat_phase < KICK_DECAY_PHASE )
@@ -2488,26 +3454,26 @@ void AudioSequence1( int sampleRate, int sampleCount, short *samples )
 		}
 
 		float mixed = ClampFloat( tri + sqr + kick, -1.0f, 1.0f );
-		samples[ sample_idx ] = ( short ) ( mixed * PCM_MAX_FLOAT );
+		samples[ sample_idx ] = ( short )( mixed * PCM_MAX_FLOAT );
 	}
 }
 
 void AudioSequence2( int sampleRate, int sampleCount, short *samples )
 {
-	uint8_t *byte_buf = ( uint8_t * ) samples;
-	int      byte_count = sampleCount * ( int ) sizeof( short );
+	uint8_t *byte_buf = ( uint8_t * )samples;
+	int      byte_count = sampleCount * ( int )sizeof( short );
 	int      t;
 
-	( void ) sampleRate;
+	( void )sampleRate;
 
 	for( t = 0; t < byte_count; t++ )
 	{
-		byte_buf[ t ] = ( uint8_t ) (
+		byte_buf[ t ] = ( uint8_t )(
 			( t | ( t % 251 ) | ( t % 257 ) )
 			+ ( t & ( t >> 8 ) )
 			+ ( t * ( 38 & ( t >> 9 ) ) )
 			+ ( ( t % ( ( ( t >> 7 ) | ( t >> 16 ) ) + 1 ) ) ^ ( t >> 1 ) )
-		);
+			);
 	}
 }
 
@@ -2531,13 +3497,13 @@ void AudioSequence3( int sampleRate, int sampleCount, short *samples )
 	const float BASS_FIFTH_MULT = 1.5f;
 	const float BASS_MIX_GAIN = 0.30f;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float progress = pos_f / sample_count_f;
 
 		float lfo_div = START_LFO_DIV - ( progress * LFO_DIV_SWEEP );
@@ -2546,7 +3512,7 @@ void AudioSequence3( int sampleRate, int sampleCount, short *samples )
 			lfo_div = MIN_LFO_DIV;
 		}
 
-		float step_pitch = 1.0f + ( ( float ) ( ( sample_idx >> 13 ) & 3 ) * STEP_PITCH_UNIT );
+		float step_pitch = 1.0f + ( ( float )( ( sample_idx >> 13 ) & 3 ) * STEP_PITCH_UNIT );
 		float lfo = FastSin( pos_f / lfo_div );
 		float freq = ( ( lfo * LEAD_LFO_DEPTH ) + LEAD_BASE_FREQ ) * step_pitch;
 
@@ -2561,24 +3527,24 @@ void AudioSequence3( int sampleRate, int sampleCount, short *samples )
 		float bass = SquareWave( pos_f, bass_freq, sample_count_f ) * BASS_MIX_GAIN;
 
 		float mixed = ClampFloat( lead + tri + bass, -1.0f, 1.0f );
-		samples[ sample_idx ] = ( short ) ( mixed * PCM_MAX_FLOAT );
+		samples[ sample_idx ] = ( short )( mixed * PCM_MAX_FLOAT );
 	}
 }
 
 void AudioSequence4( int sampleRate, int sampleCount, short *samples )
 {
-	uint8_t *byte_buf = ( uint8_t * ) samples;
-	int      byte_count = sampleCount * ( int ) sizeof( short );
+	uint8_t *byte_buf = ( uint8_t * )samples;
+	int      byte_count = sampleCount * ( int )sizeof( short );
 	int      t;
 
-	( void ) sampleRate;
+	( void )sampleRate;
 
 	for( t = 0; t < byte_count; t++ )
 	{
-		byte_buf[ t ] = ( uint8_t ) (
+		byte_buf[ t ] = ( uint8_t )(
 			( ( t >> 2 ) * ( ( ( t >> 9 ) & ( t >> 12 ) ) + 3 ) )
 			+ ( ( t & ( t >> 7 ) ) ^ ( t >> 4 ) )
-		);
+			);
 	}
 }
 
@@ -2598,29 +3564,29 @@ void AudioSequence5( int sampleRate, int sampleCount, short *samples )
 	const int      PCM_SAMPLE_MAX = 32767;
 	const int      PCM_SAMPLE_MIN = -32768;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float    pos_f = ( float ) sample_idx;
-		uint32_t bt = ( uint32_t ) ( ( ( uint64_t ) sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t ) sampleRate );
+		float    pos_f = ( float )sample_idx;
+		uint32_t bt = ( uint32_t )( ( ( uint64_t )sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t )sampleRate );
 
-		short raw_a = ( short ) ( ( bt * ( ( ( bt >> 10 ) | ( bt >> 13 ) ) & 31 ) ) << 6 );
-		short raw_b = ( short ) ( ( bt * ( ( ( bt >> 8 ) ^ ( bt >> 11 ) ) & 15 ) ) << 7 );
+		short raw_a = ( short )( ( bt * ( ( ( bt >> 10 ) | ( bt >> 13 ) ) & 31 ) ) << 6 );
+		short raw_b = ( short )( ( bt * ( ( ( bt >> 8 ) ^ ( bt >> 11 ) ) & 15 ) ) << 7 );
 
 		float bass_freq = BASS_BASE_FREQ + ( FastSin( pos_f / BASS_MOD_DIVISOR ) * BASS_MOD_DEPTH );
-		short sub_bass = ( short ) ( SquareWave( pos_f, bass_freq, sample_rate_f ) * BASS_GAIN );
+		short sub_bass = ( short )( SquareWave( pos_f, bass_freq, sample_rate_f ) * BASS_GAIN );
 
 		float screech_freq = SCREECH_BASE_FREQ + ( FastSin( pos_f / SCREECH_MOD_DIVISOR ) * SCREECH_MOD_DEPTH );
-		short screech = ( short ) ( SawtoothWave( pos_f, screech_freq, sample_count_f ) * SCREECH_GAIN );
+		short screech = ( short )( SawtoothWave( pos_f, screech_freq, sample_count_f ) * SCREECH_GAIN );
 
-		int mixed = ( int ) ( raw_a ^ raw_b ) + ( int ) ( sub_bass / 2 ) + ( int ) ( screech / 2 );
+		int mixed = ( int )( raw_a ^ raw_b ) + ( int )( sub_bass / 2 ) + ( int )( screech / 2 );
 		if( mixed > PCM_SAMPLE_MAX ) mixed = PCM_SAMPLE_MAX;
 		if( mixed < PCM_SAMPLE_MIN ) mixed = PCM_SAMPLE_MIN;
 
-		samples[ sample_idx ] = ( short ) mixed;
+		samples[ sample_idx ] = ( short )mixed;
 	}
 }
 
@@ -2638,42 +3604,42 @@ void AudioSequence6( int sampleRate, int sampleCount, short *samples )
 	const int      PCM_SAMPLE_MAX = 32767;
 	const int      PCM_SAMPLE_MIN = -32768;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float elapsed_s = pos_f / sample_rate_f;
 		float progress = pos_f / sample_count_f;
 
 		float wobble = FastSin( elapsed_s * ( WOBBLE_BASE_RATE + ( progress * WOBBLE_ACCEL_SPAN ) ) );
 		float siren_freq = SIREN_BASE_FREQ + ( wobble * SIREN_MOD_DEPTH );
-		short siren = ( short ) ( TriangleWave( pos_f, siren_freq, sample_rate_f ) * SIREN_GAIN );
+		short siren = ( short )( TriangleWave( pos_f, siren_freq, sample_rate_f ) * SIREN_GAIN );
 
-		uint32_t bt = ( uint32_t ) ( ( ( uint64_t ) sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t ) sampleRate );
-		uint8_t  bb = ( uint8_t ) (
+		uint32_t bt = ( uint32_t )( ( ( uint64_t )sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t )sampleRate );
+		uint8_t  bb = ( uint8_t )(
 			( ( bt * ( ( ( bt >> 8 ) ^ ( bt >> 11 ) ) & 15 ) ) >> 2 )
 			+ ( ( bt % ( ( ( bt >> 7 ) & 63 ) + 14 ) ) << 2 )
-		);
-		short bb_pcm = ( short ) ( ( ( int ) bb - PCM_BYTE_MIDPOINT ) * BYTEBEAT_GAIN );
+			);
+		short bb_pcm = ( short )( ( ( int )bb - PCM_BYTE_MIDPOINT ) * BYTEBEAT_GAIN );
 
-		int mixed = ( int ) samples[ sample_idx ] + ( int ) ( siren ^ bb_pcm );
+		int mixed = ( int )samples[ sample_idx ] + ( int )( siren ^ bb_pcm );
 		if( mixed > PCM_SAMPLE_MAX ) mixed = PCM_SAMPLE_MAX;
 		if( mixed < PCM_SAMPLE_MIN ) mixed = PCM_SAMPLE_MIN;
 
-		samples[ sample_idx ] = ( short ) mixed;
+		samples[ sample_idx ] = ( short )mixed;
 	}
 }
 
 void AudioSequence7( int sampleRate, int sampleCount, short *samples )
 {
-	uint8_t *byte_buf = ( uint8_t * ) samples;
-	int      byte_count = sampleCount * ( int ) sizeof( short );
+	uint8_t *byte_buf = ( uint8_t * )samples;
+	int      byte_count = sampleCount * ( int )sizeof( short );
 	int      t;
 
-	( void ) sampleRate;
+	( void )sampleRate;
 
 	for( t = 0; t < byte_count; t++ )
 	{
@@ -2682,17 +3648,17 @@ void AudioSequence7( int sampleRate, int sampleCount, short *samples )
 		int beat = ( t & ( t >> 7 ) ) + ( ( t * 3 ) & ( t >> 9 ) );
 		int robot = ( ( t % ( ( ( t >> 8 ) | ( t >> 15 ) ) + 1 ) ) ^ ( t >> 1 ) );
 
-		byte_buf[ t ] = ( uint8_t ) ( choir + beat + lead + robot );
+		byte_buf[ t ] = ( uint8_t )( choir + beat + lead + robot );
 	}
 }
 
 void AudioSequence8( int sampleRate, int sampleCount, short *samples )
 {
-	uint8_t *byte_buf = ( uint8_t * ) samples;
-	int      byte_count = sampleCount * ( int ) sizeof( short );
+	uint8_t *byte_buf = ( uint8_t * )samples;
+	int      byte_count = sampleCount * ( int )sizeof( short );
 	int      t;
 
-	( void ) sampleRate;
+	( void )sampleRate;
 
 	for( t = 0; t < byte_count; t++ )
 	{
@@ -2705,7 +3671,7 @@ void AudioSequence8( int sampleRate, int sampleCount, short *samples )
 		int vocal = ( ( bt * 3 ) % throat ) << 1;
 		int beat = ( ( bt & 1023 ) < 180 ) ? ( ( bt * 5 ) & 63 ) : 0;
 
-		byte_buf[ t ] = ( uint8_t ) ( ( lead & 63 ) + ( bass & 63 ) + vocal + beat );
+		byte_buf[ t ] = ( uint8_t )( ( lead & 63 ) + ( bass & 63 ) + vocal + beat );
 	}
 }
 
@@ -2726,13 +3692,13 @@ void AudioSequence9( int sampleRate, int sampleCount, short *samples )
 	const int      PCM_SAMPLE_MAX = 32767;
 	const int      PCM_SAMPLE_MIN = -32768;
 
-	float sample_rate_f = ( float ) sampleRate;
-	float sample_count_f = ( float ) sampleCount;
+	float sample_rate_f = ( float )sampleRate;
+	float sample_count_f = ( float )sampleCount;
 	int   sample_idx;
 
 	for( sample_idx = 0; sample_idx < sampleCount; sample_idx++ )
 	{
-		float pos_f = ( float ) sample_idx;
+		float pos_f = ( float )sample_idx;
 		float progress = pos_f / sample_count_f;
 
 		float accel = BASE_ACCEL + ( progress * ACCEL_SPAN );
@@ -2740,20 +3706,20 @@ void AudioSequence9( int sampleRate, int sampleCount, short *samples )
 		float pulse_freq = ( mod * LFO_DEPTH_HZ ) + ( BASE_CARRIER_HZ * accel );
 		float pulse = TriangleWave( pos_f, pulse_freq, ( sample_rate_f * TRI_SR_MULTIPLIER ) + ( mod * sample_rate_f ) ) * PULSE_MIX_GAIN;
 
-		uint32_t bt = ( uint32_t ) ( ( ( uint64_t ) sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t ) sampleRate );
-		uint8_t  bb = ( uint8_t ) (
+		uint32_t bt = ( uint32_t )( ( ( uint64_t )sample_idx * BYTEBEAT_CLOCK_HZ ) / ( uint64_t )sampleRate );
+		uint8_t  bb = ( uint8_t )(
 			( bt | ( bt % 253 ) | ( bt % 257 ) )
 			+ ( bt & ( bt >> 8 ) )
 			+ ( bt * ( 60 & ( bt >> 10 ) ) )
 			+ ( ( bt % ( ( ( bt >> 8 ) | ( bt >> 15 ) ) + 1 ) ) ^ ( bt >> 1 ) )
-		);
-		float bb_float = ( ( ( float ) bb / PCM_BYTE_MIDPOINT ) - 1.0f ) * BYTEBEAT_MIX_GAIN;
+			);
+		float bb_float = ( ( ( float )bb / PCM_BYTE_MIDPOINT ) - 1.0f ) * BYTEBEAT_MIX_GAIN;
 
-		int mixed = ( int ) samples[ sample_idx ] + ( int ) ( ( pulse + bb_float ) * OUTPUT_SCALE );
+		int mixed = ( int )samples[ sample_idx ] + ( int )( ( pulse + bb_float ) * OUTPUT_SCALE );
 		if( mixed > PCM_SAMPLE_MAX ) mixed = PCM_SAMPLE_MAX;
 		if( mixed < PCM_SAMPLE_MIN ) mixed = PCM_SAMPLE_MIN;
 
-		samples[ sample_idx ] = ( short ) mixed;
+		samples[ sample_idx ] = ( short )mixed;
 	}
 }
 
@@ -2769,7 +3735,7 @@ const AUDIO_SEQUENCE AudioSequence[ ] = {
 	{ 44100, 44100 * 30, AudioSequence9, AudioPre_SubDrone,       AudioDsp_DriveEcho }
 };
 
-const int AUDIO_LENGTH = ( int ) ( sizeof( AudioSequence ) / sizeof( AudioSequence[ 0 ] ) );
+const int AUDIO_LENGTH = ( int )( sizeof( AudioSequence ) / sizeof( AudioSequence[ 0 ] ) );
 
 void ExecuteAudio( AUDIO_SEQUENCE seq )
 {
@@ -2789,7 +3755,7 @@ void ExecuteAudio( AUDIO_SEQUENCE seq )
 		return;
 	}
 
-	samples = ( short * ) calloc( ( size_t ) seq.sampleCount, sizeof( short ) );
+	samples = ( short * )calloc( ( size_t )seq.sampleCount, sizeof( short ) );
 	if( samples == NULL )
 	{
 		return;
@@ -2798,14 +3764,14 @@ void ExecuteAudio( AUDIO_SEQUENCE seq )
 	memset( &wave_format, 0, sizeof( wave_format ) );
 	wave_format.wFormatTag = WAVE_FORMAT_PCM;
 	wave_format.nChannels = PCM_CHANNELS;
-	wave_format.nSamplesPerSec = ( DWORD ) seq.sampleRate;
+	wave_format.nSamplesPerSec = ( DWORD )seq.sampleRate;
 	wave_format.wBitsPerSample = PCM_BITS_PER_SAMPLE;
 	wave_format.nBlockAlign = ( wave_format.nChannels * wave_format.wBitsPerSample ) / 8;
 	wave_format.nAvgBytesPerSec = wave_format.nSamplesPerSec * wave_format.nBlockAlign;
 
 	memset( &wave_hdr, 0, sizeof( wave_hdr ) );
-	wave_hdr.lpData = ( LPSTR ) samples;
-	wave_hdr.dwBufferLength = ( DWORD ) ( ( size_t ) seq.sampleCount * sizeof( short ) );
+	wave_hdr.lpData = ( LPSTR )samples;
+	wave_hdr.dwBufferLength = ( DWORD )( ( size_t )seq.sampleCount * sizeof( short ) );
 
 	wave_out = NULL;
 	if( waveOutOpen( &wave_out, WAVE_MAPPER, &wave_format, 0, 0, CALLBACK_NULL ) != MMSYSERR_NOERROR )
@@ -2829,7 +3795,7 @@ void ExecuteAudio( AUDIO_SEQUENCE seq )
 	waveOutPrepareHeader( wave_out, &wave_hdr, sizeof( wave_hdr ) );
 	waveOutWrite( wave_out, &wave_hdr, sizeof( wave_hdr ) );
 
-	duration_ms = ( DWORD ) ( ( ( uint64_t ) seq.sampleCount * MS_PER_SECOND ) / ( uint64_t ) seq.sampleRate );
+	duration_ms = ( DWORD )( ( ( uint64_t )seq.sampleCount * MS_PER_SECOND ) / ( uint64_t )seq.sampleRate );
 	Sleep( duration_ms );
 
 	while( ( wave_hdr.dwFlags & WHDR_DONE ) == 0 )

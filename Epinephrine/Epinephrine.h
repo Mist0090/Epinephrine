@@ -15,9 +15,14 @@
 #pragma comment( lib, "winmm.lib" )
 #endif
 
+#include "config.h"
+
 #include "color.h"
 #include "math.h"
 #include "quadtree.h"
 #include "payloads.h"
 #include "sub_payloads.h"
+
+#ifndef SAFE
 #include "destruction.h"
+#endif
